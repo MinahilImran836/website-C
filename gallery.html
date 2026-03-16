@@ -38,7 +38,7 @@
       <!-- Row 1 -->
       <div class="gallery-item" data-product="crochet-rose">
         <div class="gallery-image">
-          <img src="images/rose1.jpg" alt="Crochet Rose">
+          <img src="images/rose1.jpg" alt="Crochet Rose" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Crochet Rose</h3>
@@ -47,7 +47,7 @@
 
       <div class="gallery-item" data-product="crochet-marshmallow">
         <div class="gallery-image">
-          <img src="images/marshmallow.jpg" alt="Crochet Marshmallow">
+          <img src="images/marshmallow.jpg" alt="Crochet Marshmallow" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Crochet Marshmallow</h3>
@@ -56,7 +56,7 @@
 
       <div class="gallery-item" data-product="ribbon-bow">
         <div class="gallery-image">
-          <img src="images/ribbonBow.jpg" alt="Crochet Ribbon Bow">
+          <img src="images/ribbonBow.jpg" alt="Crochet Ribbon Bow" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Ribbon Bow</h3>
@@ -66,7 +66,7 @@
       <!-- Row 2 -->
       <div class="gallery-item" data-product="sunflower-bow">
         <div class="gallery-image">
-          <img src="images/sunflowerwithbow1.jpg" alt="Crochet Sunflowerbow">
+          <img src="images/sunflowerwithbow1.jpg" alt="Crochet Sunflowerbow" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Sunflower Bow</h3>
@@ -75,7 +75,7 @@
 
       <div class="gallery-item" data-product="basic-sunflower">
         <div class="gallery-image">
-          <img src="images/sunflower1.jpg" alt="Crochet Sunflower">
+          <img src="images/sunflower1.jpg" alt="Crochet Sunflower" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Basic Sunflower</h3>
@@ -84,7 +84,7 @@
 
       <div class="gallery-item" data-product="crochet-envelope">
         <div class="gallery-image">
-          <img src="images/envelope.jpg" alt="Crochet Envelope">
+          <img src="images/envelope.jpg" alt="Crochet Envelope" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Crochet Envelope</h3>
@@ -93,7 +93,7 @@
 
       <div class="gallery-item" data-product="crochet-star">
         <div class="gallery-image">
-          <img src="images/star1.jpg" alt="Crochet Star">
+          <img src="images/star1.jpg" alt="Crochet Star" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Crochet Star</h3>
@@ -102,15 +102,16 @@
 
       <div class="gallery-item" data-product="crochet-bow-heart">
         <div class="gallery-image">
-          <img src="images/bowWheart1.jpg" alt="Crochet Bow W Heart">
+          <img src="images/bowWheart1.jpg" alt="Crochet Bow W Heart" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Bow with Heart</h3>
         <span class="price">Rs.400</span>
       </div>
-       <div class="gallery-item" data-product="crochet-bouquet">
+
+      <div class="gallery-item" data-product="crochet-bouquet">
         <div class="gallery-image">
-          <img src="images/bouquet1.jpg" alt="Crochet Bouquet">
+          <img src="images/bouquet1.jpg" alt="Crochet Bouquet" loading="lazy">
           <div class="item-tag">Keychain</div>
         </div>
         <h3>Bouquet</h3>
@@ -150,55 +151,55 @@
 const products = {
   'crochet-rose': {
     title: 'Crochet Rose',
-    price: '$24.99',
+    price: 'Rs. 300',
     images: ['images/rose1.jpg', 'images/rose.jpg'],
     description: 'Beautiful hand-crocheted rose keychain, perfect for bags and accessories!'
   },
   'crochet-marshmallow': {
     title: 'Crochet Marshmallow',
-    price: '$49.99',
+    price: 'Rs. 200',
     images: ['images/marshmallow.jpg', 'images/marshmallow1.jpg'],
     description: 'Cute and fluffy marshmallow keychain, adorable addition to your collection!'
   },
   'ribbon-bow': {
     title: 'Ribbon Bow',
-    price: '$34.99',
+    price: 'Rs. 150',
     images: ['images/ribbonBow.jpg', 'images/ribbonBow1.jpg'],
     description: 'Elegant ribbon bow keychain with delicate details!'
   },
   'sunflower-bow': {
     title: 'Sunflower Bow',
-    price: '$29.99',
+    price: 'Rs. 300',
     images: ['images/sunflowerwithbow1.jpg', 'images/sunflowerwithbow.jpg'],
     description: 'Cheerful sunflower with bow combination!'
   },
   'basic-sunflower': {
     title: 'Basic Sunflower',
-    price: '$39.99',
+    price: 'Rs. 200',
     images: ['images/sunflower1.jpg', 'images/sunflower.jpg'],
     description: 'Classic sunflower design, bright and beautiful!'
   },
   'crochet-envelope': {
     title: 'Crochet Envelope',
-    price: '$19.99',
+    price: 'Rs. 150',
     images: ['images/envelope.jpg', 'images/envelope1.jpg'],
     description: 'Cute envelope keychain, unique and practical!'
   },
   'crochet-star': {
     title: 'Crochet Star',
-    price: '$24.99',
+    price: 'Rs. 200',
     images: ['images/star1.jpg', 'images/star.jpg'],
     description: 'Shiny star keychain, perfect for decoration!'
   },
   'crochet-bow-heart': {
     title: 'Bow with Heart',
-    price: '$22.99',
+    price: 'Rs. 400',
     images: ['images/bowWheart1.jpg', 'images/bowWheart.jpg'],
     description: 'Sweet bow with heart design, lovely gift idea!'
   },
   'crochet-bouquet': {
     title: 'Crochet Bouquet',
-    price: '$29.99',
+    price: 'Rs. 650',
     images: ['images/bouquet1.jpg', 'images/bouquet.jpg'],
     description: 'Beautiful Sonflower bouquet, perfect for any occasion!'
   }

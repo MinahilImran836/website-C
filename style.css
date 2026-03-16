@@ -410,6 +410,21 @@ body {
   border-radius: 10px 10px 0 0;
   padding: 0;
   box-sizing: border-box;
+  transition: opacity 0.3s ease;
+}
+
+.gallery-image img:hover {
+  transform: scale(1.05);
+}
+
+/* Lazy loading placeholder */
+.gallery-image img:not([src]) {
+  background: var(--mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-size: 0.9em;
 }
 
 .item-tag {
