@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crochet Gallery - Mi Crochet Journal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="mobile-container">
+  <div class="journal">
+    <!-- Header -->
+    <div class="header-pill">
+      <div class="logo-container">
+        <img src="Gemini_Generated_Image_2z28192z28192z28.png" alt="Crochet Logo" class="logo">
+      </div>
+      <h1>Crochet Gallery</h1>
+    </div>
+
+    <!-- Navigation -->
+    <div class="tabs">
+      <a href="index.html" class="nav-tab">Home</a>
+      <a href="gallery.html" class="nav-tab active">Gallery</a>
+    </div>
+
+    <!-- Gallery Title -->
+    <div class="card text">
+      <h2>My Creations</h2>
+      <div class="dotted-divider"></div>
+      <p class="handwritten">Browse through my latest crochet projects and handmade treasures.</p>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="gallery-grid">
+      <!-- Row 1 -->
+      <div class="gallery-item" data-product="bunny-plushie">
+        <div class="gallery-image">
+          <img src="_ (1).jpeg" alt="Crochet Amigurumi">
+          <div class="item-tag">Amigurumi</div>
+        </div>
+        <h3>Bunny Plushie</h3>
+        <span class="price">$24.99</span>
+      </div>
+
+      <div class="gallery-item" data-product="rainbow-throw">
+        <div class="gallery-image">
+          <img src="_ (2).jpeg" alt="Crochet Blanket">
+          <div class="item-tag">Blanket</div>
+        </div>
+        <h3>Rainbow Throw</h3>
+        <span class="price">$49.99</span>
+      </div>
+
+      <div class="gallery-item" data-product="winter-scarf">
+        <div class="gallery-image">
+          <img src="_ (3).jpeg" alt="Crochet Scarf">
+          <div class="item-tag">Scarf</div>
+        </div>
+        <h3>Cozy Winter Scarf</h3>
+        <span class="price">$34.99</span>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="gallery-item" data-product="beanie-hat">
+        <div class="gallery-image">
+          <img src="_ (4).jpeg" alt="Crochet Hat">
+          <div class="item-tag">Hat</div>
+        </div>
+        <h3>Beanie with Flower</h3>
+        <span class="price">$29.99</span>
+      </div>
+
+      <div class="gallery-item" data-product="market-tote">
+        <div class="gallery-image">
+          <img src="_.jpeg" alt="Crochet Bag">
+          <div class="item-tag">Bag</div>
+        </div>
+        <h3>Market Tote</h3>
+        <span class="price">$39.99</span>
+      </div>
+
+      <div class="gallery-item" data-product="coaster-set">
+        <div class="gallery-image">
+          <img src="@micaela_portfolio.jpeg" alt="Crochet Coaster">
+          <div class="item-tag">Home</div>
+        </div>
+        <h3>Floral Coaster Set</h3>
+        <span class="price">$19.99</span>
+      </div>
+    </div>
+    
+    <!-- Decorative elements -->
+    <div class="decoration top-left">🌸</div>
+    <div class="decoration top-right">🎀</div>
+    <div class="decoration bottom-left">🌺</div>
+    <div class="decoration bottom-right">🎀</div>
+    
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <div class="slideshow-container">
+          <div class="slides">
+            <!-- Slides will be added by JavaScript -->
+          </div>
+          <a class="prev">&#10094;</a>
+          <a class="next">&#10095;</a>
+        </div>
+        <div class="product-info">
+          <h3 id="modalProductTitle"></h3>
+          <p id="modalProductPrice"></p>
+          <p id="modalProductDescription">Handmade with love. Each piece is unique and carefully crafted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Product data (you can replace this with your actual product data)
+const products = {
+  'bunny-plushie': {
+    title: 'Bunny Plushie',
+    price: '$24.99',
+    images: ['_ (1).jpeg', '_ (2).jpeg', '_ (3).jpeg', '_ (4).jpeg'],
+    description: 'Adorable hand-crocheted bunny plushie, perfect for cuddles!'
+  },
+  'rainbow-throw': {
+    title: 'Rainbow Throw',
+    price: '$49.99',
+    images: ['_ (2).jpeg', '_ (3).jpeg', '_ (4).jpeg', '_.jpeg'],
+    description: 'Colorful and cozy rainbow throw blanket for your home.'
+  },
+  // Add more products as needed
+};
+
+// Modal functionality
+const modal = document.getElementById('productModal');
+const modalTitle = document.getElementById('modalProductTitle');
+const modalPrice = document.getElementById('modalProductPrice');
+const modalDescription = document.getElementById('modalProductDescription');
+const slidesContainer = document.querySelector('.slides');
+let currentSlide = 0;
+
+// Add click event to all gallery items
+document.querySelectorAll('.gallery-item').forEach(item => {
+  item.addEventListener('click', function(e) {
+    e.preventDefault();
+    const productId = this.getAttribute('data-product');
+    openModal(productId);
+  });
+});
+
+// Close modal when clicking the close button
+document.querySelector('.close').addEventListener('click', () => {
+  closeModal();
+});
+
+// Close modal when clicking outside the modal content
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    closeModal();
+  }
+});
+
+// Navigation arrows
+document.querySelector('.prev').addEventListener('click', () => {
+  changeSlide(-1);
+});
+
+document.querySelector('.next').addEventListener('click', () => {
+  changeSlide(1);
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (modal.style.display === 'block') {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowLeft') changeSlide(-1);
+    if (e.key === 'ArrowRight') changeSlide(1);
+  }
+});
+
+function openModal(productId) {
+  const product = products[productId];
+  if (!product) return;
+
+  // Update modal content
+  modalTitle.textContent = product.title;
+  modalPrice.textContent = product.price;
+  modalDescription.textContent = product.description;
+  
+  // Clear previous slides
+  slidesContainer.innerHTML = '';
+  
+  // Add new slides
+  product.images.forEach((img, index) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide' + (index === 0 ? ' active' : '');
+    slide.innerHTML = `<img src="${img}" alt="${product.title} ${index + 1}">`;
+    slidesContainer.appendChild(slide);
+  });
+  
+  currentSlide = 0;
+  modal.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modal.style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+function changeSlide(direction) {
+  const slides = document.querySelectorAll('.slide');
+  if (!slides.length) return;
+  
+  slides[currentSlide].classList.remove('active');
+  currentSlide = (currentSlide + direction + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+}
+</script>
+
+</body>
+</html>
