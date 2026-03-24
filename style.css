@@ -40,8 +40,9 @@ body {
   width: 100%;
   background: white;
   background-image: url('images/_ (8).jpeg');
-  background-size: cover;
-  background-position: center;
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: repeat;
   background-attachment: scroll;
   border-radius: 20px;
   padding: 20px;
