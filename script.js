@@ -3,7 +3,9 @@
  * Handles Tabs, Gallery, Cart, and Orders
  */
 
-const _supabase = supabase.createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+const supabaseUrl = 'https://irycyypuizmprrmhodlh.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyeWN5eXB1aXptcHJybWhvZGxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTkyMzUsImV4cCI6MjA5MzYzNTIzNX0.u3qCrYJm_LO4qTOTTVOjyoJQGEToTz5Vb5uq4xp6LJk';
+const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
 let currentSlide = 0;
 let selectedQuantity = 1;
@@ -475,16 +477,7 @@ function changeSlide(direction) {
 }
 
 // --- 7. INITIALIZATION ---
-document.addEventListener('DOMContentLoaded', async function() {
-  // Check authentication on page load - redirect to login if not authenticated
-  const { data: { user } } = await _supabase.auth.getUser();
-  
-  if (!user) {
-    // Redirect to login page if user is not authenticated
-    window.location.href = 'login.html';
-    return;
-  }
-  
+document.addEventListener('DOMContentLoaded', function() {
   loadSiteLogo();
 
   // Modal Close Controls

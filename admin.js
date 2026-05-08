@@ -1,9 +1,11 @@
-const _supabase = supabase.createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+const supabaseUrl = 'https://irycyypuizmprrmhodlh.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyeWN5eXB1aXptcHJybWhvZGxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTkyMzUsImV4cCI6MjA5MzYzNTIzNX0.u3qCrYJm_LO4qTOTTVOjyoJQGEToTz5Vb5uq4xp6LJk';
+const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
 // --- 1. SECURITY & INITIALIZATION ---
 async function secureCheck() {
     const { data: { user } } = await _supabase.auth.getUser();
-    const adminEmail = process.env.ADMIN_EMAIL; 
+    const adminEmail = 'minahilimran836@gmail.com'; 
 
     if (!user || user.email.toLowerCase() !== adminEmail.toLowerCase()) {
         alert("Restricted Access! 🌸");
