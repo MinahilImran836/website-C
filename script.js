@@ -475,7 +475,16 @@ function changeSlide(direction) {
 }
 
 // --- 7. INITIALIZATION ---
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+  // Check authentication on page load - redirect to login if not authenticated
+  const { data: { user } } = await _supabase.auth.getUser();
+  
+  if (!user) {
+    // Redirect to login page if user is not authenticated
+    window.location.href = 'login.html';
+    return;
+  }
+  
   loadSiteLogo();
 
   // Modal Close Controls
