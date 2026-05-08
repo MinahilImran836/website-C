@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - Crochet&Mi</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="mobile-container">
+  <div class="journal">
+    <div class="header-pill">
+      <div class="logo-container">
+        <img id="checkoutLogo" src="" alt="Crochet Logo" class="logo">
+      </div>
+      <h1>Final Step 🚚</h1>
+    </div>
+    
+    <div class="card text">
+      <h3>Order Summary 📦</h3>
+      <div class="dotted-divider"></div>
+      <div id="checkoutSummary">
+        <p class="handwritten">Loading your order...</p>
+      </div>
+    </div>
+
+    <div class="card text">
+      <h3>Shipping Details</h3>
+      <div class="dotted-divider"></div>
+      <form id="checkoutForm">
+        <input type="text" id="shipName" placeholder="Full Name" required class="cute-input">
+        <input type="tel" id="shipPhone" placeholder="Phone Number (03xx-xxxxxxx)" required class="cute-input">
+        <textarea id="shipAddress" placeholder="Full Address with House # and Street" required class="cute-input" rows="4"></textarea>
+        <button type="submit" class="button primary" style="width: 100%;">Place Order (COD) ✨</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="checkout.js"></script>
+</body>
+</html>

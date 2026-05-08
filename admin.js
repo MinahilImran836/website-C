@@ -1,0 +1,409 @@
+const _supabase = supabase.createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+
+// --- 1. SECURITY & INITIALIZATION ---
+async function secureCheck() {
+    const { data: { user } } = await _supabase.auth.getUser();
+    const adminEmail = process.env.ADMIN_EMAIL; 
+
+    if (!user || user.email.toLowerCase() !== adminEmail.toLowerCase()) {
+        alert("Restricted Access! 🌸");
+        window.location.href = 'login.html';
+    } else {
+        document.getElementById('adminBody').style.display = 'flex'; // Changed to flex for centering
+        loadAdminLogo(); // Load logo from Supabase
+        loadOrders(); 
+    }
+}
+
+// Load admin logo from Supabase storage
+async function loadAdminLogo() {
+    try {
+        const { data } = _supabase.storage
+            .from('product-images')
+            .getPublicUrl('logo.png');
+        
+        if (data?.publicUrl) {
+            const logoImg = document.getElementById('adminLogo');
+            if (logoImg) {
+                logoImg.src = data.publicUrl;
+                console.log('✅ Admin logo loaded from Supabase:', data.publicUrl);
+            }
+        }
+    } catch (error) {
+        console.error('❌ Could not load admin logo from Supabase:', error);
+        // No fallback - only Supabase loading
+    }
+}
+
+// --- 2. TAB NAVIGATION ---
+function switchTab(tabId) {
+    document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabId).style.display = 'block';
+    if (event) event.currentTarget.classList.add('active');
+    
+    if(tabId === 'orders-section') loadOrders();
+    if(tabId === 'manage-section') loadInventory();
+}
+
+// --- 3. UPLOAD LOGIC ---
+async function createProduct(e) {
+    e.preventDefault();
+    const btn = document.getElementById('uploadBtn');
+    const status = document.getElementById('uploadStatus');
+    btn.disabled = true; 
+    status.textContent = "Uploading... ☁️";
+
+    const name = document.getElementById('pName').value;
+    const price = document.getElementById('pPrice').value;
+    const quantity = document.getElementById('pQuantity').value;
+    const category = document.getElementById('pCategory').value;
+    const featured = document.getElementById('pFeatured').checked;
+    const desc = document.getElementById('pDesc').value;
+    const files = document.getElementById('pFiles').files;
+
+    try {
+        const imageUrls = [];
+        for (let file of files) {
+            const fileName = `${Date.now()}-${file.name}`;
+            const { error: upErr } = await _supabase.storage
+                .from('product-images')
+                .upload(`products/${fileName}`, file);
+            
+            if (upErr) throw upErr;
+            const { data } = _supabase.storage.from('product-images').getPublicUrl(`products/${fileName}`);
+            imageUrls.push(data.publicUrl);
+        }
+
+        const { error: dbErr } = await _supabase.from('products').insert([{
+            name, 
+            price: parseInt(price), 
+            quantity: parseInt(quantity), 
+            category: category || null, 
+            is_featured: featured, 
+            description: desc, 
+            images: imageUrls
+        }]);
+
+        if (dbErr) throw dbErr;
+        status.textContent = "Slay! Product added. 🍰";
+        document.getElementById('productForm').reset();
+    } catch (err) {
+        status.textContent = "❌ " + err.message;
+    } finally { 
+        btn.disabled = false; 
+    }
+}
+
+document.getElementById('productForm').addEventListener('submit', createProduct);
+
+// --- 4. MANAGE INVENTORY (UPDATE & DELETE) ---
+async function loadInventory() {
+    const list = document.getElementById('inventoryList');
+    const { data: products, error } = await _supabase.from('products').select('*').order('id', {ascending: false});
+
+    if (!products?.length) { list.innerHTML = "<p>Empty shop!</p>"; return; }
+
+    list.innerHTML = products.map(p => `
+        <div class="card inventory-item">
+            <img src="${p.images[0]}" class="admin-thumb">
+            <div class="item-info">
+                <p class="item-name">${p.name}</p>
+                <p class="price">Rs. ${p.price}</p>
+                <p style="font-size: 0.8em; margin-top: 2px;">Category: ${p.category || 'Uncategorized'}</p>
+                <p style="font-size: 0.8em; margin-top: 2px;">Stock: ${p.quantity || 0} items</p>
+                <p style="font-size: 0.8em; margin-top: 2px;">${p.is_featured ? '⭐ Featured' : 'Regular Item'}</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <button onclick="editProduct(${p.id})" class="delete-btn" style="background: var(--mint); color: var(--rose);">✏️</button>
+                <button onclick="deleteProduct(${p.id}, ${JSON.stringify(p.images).replace(/"/g, '&quot;')})" class="delete-btn">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+
+async function editProduct(id) {
+    try {
+        const { data: product } = await _supabase.from('products').select('*').eq('id', id).single();
+        if (!product) throw new Error('Product not found');
+
+        // Switch to add item tab
+        switchTab('inventory-section');
+        
+        // Fill form with product data
+        document.getElementById('pName').value = product.name;
+        document.getElementById('pPrice').value = product.price;
+        document.getElementById('pQuantity').value = product.quantity || 0;
+        document.getElementById('pCategory').value = product.category || '';
+        document.getElementById('pFeatured').checked = product.is_featured || false;
+        document.getElementById('pDesc').value = product.description || '';
+        
+        // Change submit button to update mode
+        const submitBtn = document.getElementById('uploadBtn');
+        submitBtn.textContent = 'Update Product ✨';
+        submitBtn.onclick = async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('pName').value;
+            const price = document.getElementById('pPrice').value;
+            const quantity = document.getElementById('pQuantity').value;
+            const category = document.getElementById('pCategory').value;
+            const featured = document.getElementById('pFeatured').checked;
+            const desc = document.getElementById('pDesc').value;
+            const files = document.getElementById('pFiles').files;
+            
+            const btn = document.getElementById('uploadBtn');
+            const status = document.getElementById('uploadStatus');
+            btn.disabled = true;
+            status.textContent = "Updating... ☁️";
+            
+            try {
+                let imageUrls = product.images;
+                
+                // Upload new images if any
+                if (files.length > 0) {
+                    const newImageUrls = [];
+                    for (let file of files) {
+                        const fileName = `${Date.now()}-${file.name}`;
+                        const { error: upErr } = await _supabase.storage
+                            .from('product-images')
+                            .upload(`products/${fileName}`, file);
+                        
+                        if (upErr) throw upErr;
+                        const { data } = _supabase.storage.from('product-images').getPublicUrl(`products/${fileName}`);
+                        newImageUrls.push(data.publicUrl);
+                    }
+                    imageUrls = [...imageUrls, ...newImageUrls];
+                }
+                
+                // Update product
+                const { error: dbErr } = await _supabase.from('products').update({
+                    name, 
+                    price: parseInt(price), 
+                    quantity: parseInt(quantity), 
+                    category: category || null, 
+                    is_featured: featured,
+                    description: desc, 
+                    images: imageUrls
+                }).eq('id', id);
+                
+                if (dbErr) throw dbErr;
+                
+                status.textContent = "Product Updated! 🍰";
+                document.getElementById('productForm').reset();
+                
+                // Reset button to original state
+                submitBtn.textContent = 'Publish ✨';
+                submitBtn.onclick = null;
+                
+                // Switch back to manage tab
+                setTimeout(() => {
+                    switchTab('manage-section');
+                }, 1500);
+                
+            } catch (err) {
+                status.textContent = "❌ " + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        };
+        
+    } catch (err) {
+        alert("Error loading product: " + err.message);
+    }
+}
+
+async function deleteProduct(id, urls) {
+    if(!confirm("Are you sure you want to delete this creation? 🎀")) return;
+    try {
+        const paths = urls.map(u => {
+            console.log('Processing URL:', u);
+            
+            // Supabase URLs are usually: https://[project-id].supabase.co/storage/v1/object/public/product-images/products/[filename]
+            // We need to extract: products/[filename]
+            
+            // Try to match the standard Supabase public URL pattern
+            const publicMatch = u.match(/\/product-images\/public\/(.+)/);
+            if (publicMatch) {
+                const path = publicMatch[1];
+                console.log('Extracted path (public):', path);
+                return path;
+            }
+            
+            // Alternative pattern: /product-images/[filename]
+            const altMatch = u.match(/\/product-images\/(.+)/);
+            if (altMatch) {
+                const path = altMatch[1];
+                console.log('Extracted path (alt):', path);
+                return path;
+            }
+            
+            // Fallback: try to get filename from URL
+            const urlParts = u.split('/');
+            const filename = urlParts[urlParts.length - 1];
+            const path = 'products/' + filename;
+            console.log('Extracted path (fallback):', path);
+            return path;
+        });
+        
+        console.log('Deleting paths:', paths);
+        
+        // Delete images from storage
+        console.log('Attempting to delete paths from storage:', paths);
+        const { error: storageError, data: storageData } = await _supabase.storage.from('product-images').remove(paths);
+        
+        if (storageError) {
+            console.error('Storage deletion failed:', storageError);
+            alert(`Warning: Could not delete images from storage: ${storageError.message}`);
+        } else {
+            console.log('Storage deletion successful:', storageData);
+        }
+        
+        // Delete product from database
+        const { error } = await _supabase.from('products').delete().eq('id', id);
+        if (error) throw error;
+        
+        alert("Product deleted successfully! 🎀" + (storageError ? " (Images may remain in storage)" : ""));
+        loadInventory();
+    } catch (err) {
+        console.error('Delete error:', err);
+        alert("Error deleting: " + err.message);
+    }
+}
+
+// --- 5. ORDER MANAGEMENT ---
+const STATUS_FLOW = {
+    'Pending': 'Processing',
+    'Processing': 'Shipped',
+    'Shipped': 'Dispatched',
+    'Dispatched': 'Delivered',
+    'Delivered': 'Completed'
+};
+
+async function loadOrders() {
+    const list = document.getElementById('ordersList');
+    const { data: orders, error } = await _supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', {ascending: false});
+
+    if (error) {
+        list.innerHTML = `<p class="handwritten">Error loading orders! ❌</p>`;
+        return;
+    }
+
+    if (!orders?.length) {
+        list.innerHTML = `<p class="handwritten">No orders yet! 🛒</p>`;
+        return;
+    }
+
+    list.innerHTML = orders.map(o => {
+        const nextStatus = STATUS_FLOW[o.status];
+        const canAdvance = nextStatus && o.status !== 'Completed' && o.status !== 'Cancelled';
+        const canCancel = o.status !== 'Completed' && o.status !== 'Cancelled' && o.status !== 'Delivered';
+        const canDelete = o.status === 'Cancelled';
+
+        return `
+        <div class="card" style="padding: 15px; margin-bottom: 15px;">
+            <p style="margin-bottom: 5px;"><strong>Order #${o.id}</strong></p>
+            <p style="margin-bottom: 5px;">
+                <strong>Status:</strong> 
+                <span class="item-tag" style="font-size: 0.9em; padding: 5px 10px;">${o.status}</span>
+            </p>
+            <p style="margin-bottom: 5px;"><strong>Total:</strong> Rs. ${o.total_price}</p>
+            <p style="font-size: 0.8em; margin-bottom: 10px; color: #666;">${o.shipping_address}</p>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                ${canAdvance ? `
+                    <button onclick="advanceStatus(${o.id}, '${o.status}')" class="button primary" style="flex: 1; min-width: 120px;">
+                        ${nextStatus} ➡️
+                    </button>
+                ` : ''}
+                
+                ${canCancel ? `
+                    <button onclick="cancelOrder(${o.id})" class="delete-btn" style="flex: 1; min-width: 120px; background: var(--rose);">
+                        Cancel 🚫
+                    </button>
+                ` : ''}
+                
+                ${canDelete ? `
+                    <button onclick="deleteOrder(${o.id})" class="delete-btn" style="flex: 1; min-width: 120px; background: #666;">
+                        Delete Forever 🗑️
+                    </button>
+                ` : ''}
+            </div>
+        </div>
+    `}).join('');
+}
+
+async function advanceStatus(orderId, currentStatus) {
+    if (!confirm(`Advance order #${orderId} to ${STATUS_FLOW[currentStatus]}?`)) return;
+
+    try {
+        const nextStatus = STATUS_FLOW[currentStatus];
+        const { error } = await _supabase
+            .from('orders')
+            .update({ status: nextStatus })
+            .eq('id', orderId);
+
+        if (error) throw error;
+
+        alert(`Order #${orderId} status updated to ${nextStatus}! ✅`);
+        loadOrders();
+    } catch (error) {
+        console.error('Error updating status:', error);
+        alert('Error updating order status! ❌');
+    }
+}
+
+async function cancelOrder(orderId) {
+    if (!confirm(`Are you sure you want to cancel order #${orderId}? This cannot be undone! 🚫`)) return;
+
+    try {
+        const { error } = await _supabase
+            .from('orders')
+            .update({ status: 'Cancelled' })
+            .eq('id', orderId);
+
+        if (error) throw error;
+
+        alert(`Order #${orderId} has been cancelled! 🚫`);
+        loadOrders();
+    } catch (error) {
+        console.error('Error cancelling order:', error);
+        alert('Error cancelling order! ❌');
+    }
+}
+
+async function deleteOrder(orderId) {
+    if (!confirm(`PERMANENTLY delete cancelled order #${orderId}? This cannot be undone! 🗑️`)) return;
+
+    try {
+        const { error } = await _supabase
+            .from('orders')
+            .delete()
+            .eq('id', orderId);
+
+        if (error) throw error;
+
+        alert(`Cancelled order #${orderId} has been permanently deleted! 🗑️`);
+        loadOrders();
+    } catch (error) {
+        console.error('Error deleting order:', error);
+        alert('Error deleting order! ❌');
+    }
+}
+
+async function adminLogout() {
+    try {
+        await _supabase.auth.signOut();
+        window.location.href = 'index.html';
+    } catch (error) {
+        console.error('Logout error:', error);
+        alert('Error logging out! ❌');
+    }
+}
+
+secureCheck();

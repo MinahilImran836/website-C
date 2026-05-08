@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart - Crochet&Mi</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="mobile-container">
+  <div class="journal">
+    <div class="header-pill">
+      <div class="logo-container">
+        <img id="cartLogo" src="" alt="Crochet Logo" class="logo">
+      </div>
+      <h1>My Cart 🛒</h1>
+    </div>
+    <div class="tabs">
+      <a href="index.html" class="nav-tab">Home</a>
+      <a href="gallery.html" class="nav-tab">Gallery</a>
+    </div>
+
+    <div id="cartItemsContainer">
+      </div>
+
+    <div class="card text" id="cartSummary" style="display: none;">
+      <h3>Total: <span id="totalPrice">Rs. 0</span></h3>
+      <a href="checkout.html" class="button primary" style="width: 100%; margin-top: 15px;">Proceed to Checkout 🎀</a>
+    </div>
+  </div>
+</div>
+<script src="cart.js"></script>
+</body>
+</html>
