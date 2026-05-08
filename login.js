@@ -69,11 +69,73 @@ authForm.addEventListener('submit', async (e) => {
             }, 1000);
         }
     } else {
-        const { error } = await _supabase.auth.signUp({ email, password });
+        // Sign up with email verification enabled
+        const { data, error } = await _supabase.auth.signUp({ 
+            email, 
+            password,
+            options: {
+                emailRedirectTo: window.location.origin + '/login.html'
+            }
+        });
+        
         if (error) {
             feedback.textContent = "❌ " + error.message;
         } else {
-            feedback.textContent = "Check your email for a link! 💌";
+            // Clear form
+            authForm.reset();
+            
+            // Show clear instructions for email verification
+            feedback.innerHTML = `
+                <div style="text-align: center; padding: 10px;">
+                    <p style="margin-bottom: 10px;">✨ Account created successfully!</p>
+                    <p style="margin-bottom: 5px;"><strong>Check your email inbox 💌</strong></p>
+                    <p style="font-size: 0.9em; margin-bottom: 10px;">We sent a confirmation link to:</p>
+                    <p style="font-weight: bold; color: var(--rose); margin-bottom: 15px;">${email}</p>
+                    <p style="font-size: 0.8em; margin-bottom: 10px;">Click the link in the email to activate your account</p>
+                    <p style="font-size: 0.8em; margin-bottom: 10px;">Then come back here to login! 🌸</p>
+                    <button onclick="resendConfirmationEmail('${email}')" style="margin-top: 10px; padding: 5px 15px; background: var(--mint); border: 1px solid var(--rose); border-radius: 10px; cursor: pointer;">
+                        Resend Email 📧
+                    </button>
+                </div>
+            `;
+            
+            // Switch to login mode after 5 seconds
+            setTimeout(() => {
+                isLoginMode = true;
+                authTitle.textContent = "Login";
+                authBtn.textContent = "Login ✨";
+                document.getElementById('toggleMsg').textContent = "Don't have an account?";
+                toggleLink.textContent = "Sign Up";
+                document.getElementById('email').value = email;
+            }, 5000);
         }
     }
 });
+
+// Resend confirmation email function
+async function resendConfirmationEmail(email) {
+    try {
+        const { error } = await _supabase.auth.resend({
+            type: 'signup',
+            email: email,
+            options: {
+                emailRedirectTo: window.location.origin + '/login.html'
+            }
+        });
+        
+        if (error) {
+            feedback.innerHTML = `
+                <p style="color: var(--rose);">❌ Error sending email: ${error.message}</p>
+            `;
+        } else {
+            feedback.innerHTML = `
+                <p style="color: var(--mint);">✅ Confirmation email resent to ${email}</p>
+                <p style="font-size: 0.8em;">Check your inbox and spam folder! 📧</p>
+            `;
+        }
+    } catch (error) {
+        feedback.innerHTML = `
+            <p style="color: var(--rose);">❌ Error: ${error.message}</p>
+        `;
+    }
+}

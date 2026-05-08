@@ -476,9 +476,163 @@ function changeSlide(direction) {
   slides[currentSlide].classList.add('active');
 }
 
-// --- 7. INITIALIZATION ---
+// --- 7. FEATURED SLIDESHOW ---
+let featuredProducts = [];
+let currentFeaturedSlide = 0;
+let featuredSlideInterval;
+
+async function loadFeaturedProducts() {
+    try {
+        const { data: products, error } = await _supabase
+            .from('products')
+            .select('*')
+            .eq('is_featured', true)
+            .order('id', { ascending: false });
+
+        if (error) throw error;
+        
+        featuredProducts = products || [];
+        
+        if (featuredProducts.length === 0) {
+            // Show default message if no featured products
+            document.getElementById('featuredSlideshow').innerHTML = `
+                <div class="featured-slide active">
+                    <p class="handwritten" style="text-align: center;">No featured creations yet! 🌸</p>
+                </div>
+            `;
+            document.getElementById('featuredDots').innerHTML = '';
+            document.getElementById('featuredPrev').style.display = 'none';
+            document.getElementById('featuredNext').style.display = 'none';
+            return;
+        }
+
+        // Create slideshow slides
+        const slideshowContainer = document.getElementById('featuredSlideshow');
+        const dotsContainer = document.getElementById('featuredDots');
+        
+        let slidesHTML = '';
+        let dotsHTML = '';
+        
+        featuredProducts.forEach((product, index) => {
+            const firstImage = product.images && product.images.length > 0 ? product.images[0] : 'images/placeholder.jpg';
+            
+            slidesHTML += `
+                <div class="featured-slide ${index === 0 ? 'active' : ''}">
+                    <img src="${firstImage}" alt="${product.name}" loading="lazy">
+                </div>
+            `;
+            
+            dotsHTML += `
+                <span class="featured-dot ${index === 0 ? 'active' : ''}" onclick="goToFeaturedSlide(${index})"></span>
+            `;
+        });
+        
+        slideshowContainer.innerHTML = slidesHTML;
+        dotsContainer.innerHTML = dotsHTML;
+        
+        // Show/hide navigation buttons based on number of featured products
+        const prevBtn = document.getElementById('featuredPrev');
+        const nextBtn = document.getElementById('featuredNext');
+        
+        if (featuredProducts.length > 1) {
+            prevBtn.style.display = 'flex';
+            nextBtn.style.display = 'flex';
+            startFeaturedSlideshow();
+        } else {
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+        }
+        
+        // Update featured info
+        updateFeaturedInfo(0);
+        
+    } catch (error) {
+        console.error('Error loading featured products:', error);
+        document.getElementById('featuredSlideshow').innerHTML = `
+            <div class="featured-slide active">
+                <p class="handwritten" style="text-align: center;">Error loading featured creations! ❌</p>
+            </div>
+        `;
+    }
+}
+
+function updateFeaturedInfo(index) {
+    if (featuredProducts.length === 0) return;
+    
+    const product = featuredProducts[index];
+    document.getElementById('featuredTitle').textContent = product.name;
+    document.getElementById('featuredDescription').textContent = product.description || 'A special handmade creation just for you! 🌸';
+}
+
+function changeFeaturedSlide(direction) {
+    if (featuredProducts.length <= 1) return;
+    
+    const slides = document.querySelectorAll('.featured-slide');
+    const dots = document.querySelectorAll('.featured-dot');
+    
+    // Hide current slide
+    slides[currentFeaturedSlide].classList.remove('active');
+    dots[currentFeaturedSlide].classList.remove('active');
+    
+    // Calculate new slide index
+    currentFeaturedSlide = (currentFeaturedSlide + direction + featuredProducts.length) % featuredProducts.length;
+    
+    // Show new slide
+    slides[currentFeaturedSlide].classList.add('active');
+    dots[currentFeaturedSlide].classList.add('active');
+    
+    // Update featured info
+    updateFeaturedInfo(currentFeaturedSlide);
+    
+    // Restart slideshow
+    restartFeaturedSlideshow();
+}
+
+function goToFeaturedSlide(index) {
+    if (featuredProducts.length <= 1) return;
+    
+    const slides = document.querySelectorAll('.featured-slide');
+    const dots = document.querySelectorAll('.featured-dot');
+    
+    // Hide current slide
+    slides[currentFeaturedSlide].classList.remove('active');
+    dots[currentFeaturedSlide].classList.remove('active');
+    
+    // Show selected slide
+    currentFeaturedSlide = index;
+    slides[currentFeaturedSlide].classList.add('active');
+    dots[currentFeaturedSlide].classList.add('active');
+    
+    // Update featured info
+    updateFeaturedInfo(currentFeaturedSlide);
+    
+    // Restart slideshow
+    restartFeaturedSlideshow();
+}
+
+function startFeaturedSlideshow() {
+    if (featuredProducts.length <= 1) return;
+    
+    featuredSlideInterval = setInterval(() => {
+        changeFeaturedSlide(1);
+    }, 4000); // Change slide every 4 seconds
+}
+
+function stopFeaturedSlideshow() {
+    if (featuredSlideInterval) {
+        clearInterval(featuredSlideInterval);
+    }
+}
+
+function restartFeaturedSlideshow() {
+    stopFeaturedSlideshow();
+    startFeaturedSlideshow();
+}
+
+// --- 8. INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', function() {
   loadSiteLogo();
+  loadFeaturedProducts();
 
   // Modal Close Controls
   const closeBtn = document.getElementById('closeModal');

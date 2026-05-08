@@ -39,13 +39,22 @@
       </div>
 
       <div class="card text featured-card">
-        <h3>Featured Creation ⋆.ೃ࿔🌸*:･</h3>
+        <h3>Featured Creations ⋆.ೃ࿔🌸*:･</h3>
         <div class="dotted-divider"></div>
         <div class="featured-content">
-          <img src="images/bouquet1.jpg" alt="Featured Crochet Piece" class="featured-image" loading="lazy">
+          <div class="featured-slideshow-container">
+            <div id="featuredSlideshow" class="featured-slideshow">
+              <div class="featured-slide">
+                <p class="handwritten" style="text-align: center;">Loading featured creations... ✨</p>
+              </div>
+            </div>
+            <button id="featuredPrev" class="featured-nav-btn featured-prev" onclick="changeFeaturedSlide(-1)">❮</button>
+            <button id="featuredNext" class="featured-nav-btn featured-next" onclick="changeFeaturedSlide(1)">❯</button>
+            <div id="featuredDots" class="featured-dots"></div>
+          </div>
           <div class="featured-info">
-            <h4>Sunflower Bouquet <i class="fas fa-heart"></i></h4>
-            <p class="handwritten">My most beloved creation ₊˚˖𓍢ִ🍓✧˚.🎀༘⋆ﾟ＊</p>
+            <h4 id="featuredTitle">Featured Creation</h4>
+            <p id="featuredDescription" class="handwritten">Discover my special crochet pieces!</p>
             <button onclick="switchTab('gallery-section')" class="button primary">View Gallery</button>
           </div>
         </div>
