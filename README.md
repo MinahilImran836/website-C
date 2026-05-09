@@ -1,90 +1,43 @@
 # Crochet E-commerce Platform
 
-A modern, responsive e-commerce platform built for handmade crochet products with full authentication, inventory management, and order processing capabilities.
+A modern e-commerce platform for handmade crochet products with user authentication, shopping cart, and order management.
 
-## Technology Stack
+## What It Does
 
-- **Frontend**: Vanilla JavaScript, HTML5, CSS3
-- **Backend**: Supabase (PostgreSQL database)
-- **Authentication**: Supabase Auth
-- **Storage**: Supabase Storage for product images
-- **Deployment**: Vercel
-- **Database**: PostgreSQL with real-time capabilities
+- **Product Gallery**: Browse handmade crochet items with images and prices
+- **Shopping Cart**: Add items to cart and manage quantities
+- **User Accounts**: Sign up and login to save orders and preferences
+- **Order Processing**: Complete checkout with shipping details
+- **Admin Dashboard**: Manage products, track orders, and update inventory
+- **Order Tracking**: View order history and current status
 
-## Features
+## How It Works
 
-### User Experience
-- Responsive design with mobile-first approach
-- Product gallery with lazy loading and performance optimization
-- Shopping cart with real-time stock management
-- Order tracking and history
-- User authentication with session persistence
-- Custom modal dialogs for confirmations and alerts
+1. **Browse Products**: Users view the product catalog and can click items for details
+2. **Add to Cart**: Selected items are added to shopping cart with quantity controls
+3. **Checkout**: Users enter shipping details and complete purchase
+4. **Order Management**: Admin can view all orders and update their status
+5. **Inventory Control**: Stock is automatically updated when orders are placed
 
-### Admin Dashboard
-- Secure admin access control
-- Product management with image upload
-- Inventory tracking and stock management
-- Order processing and status updates
-- Real-time order notifications
+## Technology
 
-### Technical Features
-- Cross-device authentication synchronization
-- Secure stock management (stock deducted only on order placement)
-- Optimized database queries with nested joins
-- Image optimization with lazy loading and async decoding
-- Custom confirmation and alert dialogs
-- Session management with automatic refresh
+- **Frontend**: HTML, CSS, JavaScript
+- **Database**: Supabase (PostgreSQL)
+- **Storage**: Supabase for product images
+- **Authentication**: Supabase Auth system
+- **Deployment**: Vercel hosting
 
-```
+## Live Site
 
-### Stock Management
-- Stock validation on cart operations
-- Stock deduction only on order placement
-- Prevention of overselling through database constraints
-- Real-time stock availability checking
-
-### Data Validation
-- Input sanitization on all forms
-- SQL injection prevention through parameterized queries
-- XSS protection through proper escaping
-- Secure file upload validation
-
-## Performance Optimizations
-
-### Database Queries
-- Selective field loading to reduce data transfer
-- Nested joins to eliminate N+1 query problems
-- Optimized indexing for frequent queries
-- Connection pooling for efficient resource usage
-
-### Image Loading
-- Lazy loading with intersection observer
-- Async decoding for non-blocking rendering
-- Fetch priority management for critical images
-- Responsive image serving with appropriate sizing
-
-### Frontend Optimization
-- Minimal DOM manipulation
-- Event delegation for efficient event handling
-- Debounced search and filter operations
-- Optimized re-rendering with virtual scrolling concepts
-
-## API Integration
-
-### Supabase Integration
-- Real-time database subscriptions
-- File storage for product images
-- Authentication with social login support
-- Row-level security for data access control
-
-### Custom Functions
-- Stock validation RPC functions
-- Order processing workflows
-- Automated status updates
-- Email notification triggers
-
-## Live Application
-
-The application is deployed and accessible at:
+The application is running at:
 https://crochetmi.vercel.app
+
+## Project Files
+
+- `index.html` - Main shop page
+- `admin.html` - Admin control panel
+- `login.html` - User login/signup
+- `checkout.html` - Order completion
+- `script.js` - Main functionality
+- `admin.js` - Admin features
+- `style.css` - Styling
