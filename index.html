@@ -12,7 +12,7 @@
 <body>
 
 <div class="mobile-container">
-  <div class="journal">
+  <div class="page">
     <div class="header-pill">
       <div class="logo-container">
         <img id="siteLogo" src="" alt="Crochet Logo" class="logo">
@@ -38,28 +38,37 @@
         <div class="sticker">100% Handmade</div>
       </div>
 
-      <div class="card text featured-card">
-        <h3>Featured Creations ⋆.ೃ࿔🌸*:･</h3>
-        <div class="dotted-divider"></div>
-        <div class="featured-content">
-          <div class="featured-slideshow-container">
-            <div id="featuredSlideshow" class="featured-slideshow">
-              <div class="featured-slide">
-                <p class="handwritten" style="text-align: center;">Loading featured creations... ✨</p>
-              </div>
-            </div>
-            <button id="featuredPrev" class="featured-nav-btn featured-prev" onclick="changeFeaturedSlide(-1)">❮</button>
-            <button id="featuredNext" class="featured-nav-btn featured-next" onclick="changeFeaturedSlide(1)">❯</button>
-            <div id="featuredDots" class="featured-dots"></div>
-          </div>
-          <div class="featured-info">
-            <h4 id="featuredTitle">Featured Creation</h4>
-            <p id="featuredDescription" class="handwritten">Discover my special crochet pieces!</p>
-            <button onclick="switchTab('gallery-section')" class="button primary">View Gallery</button>
-          </div>
+      <!-- Updated Featured Section -->
+      <!-- Featured Creation Section -->
+<!-- Featured Creation Section -->
+<div class="card text featured-card">
+  <h3>Featured Creation ⋆.ೃ࿔🌸*:･</h3>
+  <div class="dotted-divider"></div>
+  
+  <div class="featured-content square-layout">
+    <!-- The Slim White Container -->
+    <div class="featured-static-container">
+      <div class="featured-image-wrapper">
+        <button class="slide-arrow prev-arrow" onclick="changeFeaturedSlide(-1)">&#10094;</button>
+        
+        <!-- This div MUST have overflow:hidden in CSS to keep image square -->
+        <div id="featuredSlides" class="slides">
+          <!-- JS will inject images here -->
         </div>
+        
+        <button class="slide-arrow next-arrow" onclick="changeFeaturedSlide(1)">&#10095;</button>
+        <div id="featuredDots" class="dots-container"></div>
       </div>
+    </div>
 
+    <!-- The Info Side (Only one of these!) -->
+    <div class="featured-info">
+      <h4 id="featuredTitle">Loading...</h4>
+      <p id="featuredDescription" class="handwritten">Fetching something cute...</p>
+      <button onclick="switchTab('gallery-section')" class="button primary">View Gallery</button>
+    </div>
+  </div>
+</div>
       <div class="social-buttons">
         <a href="https://instagram.com/crochet.mi.ii" class="button instagram">
           <i class="fab fa-instagram"></i> @crochet.mi.i
@@ -70,6 +79,7 @@
       </div>
     </div>
 
+    <!-- Rest of your sections remain the same -->
     <div id="gallery-section" class="tab-content" style="display: none;">
       <div class="card text">
         <h2>My Creations 🍰♡ ༘*.ﾟ🧸🎀</h2>
@@ -86,11 +96,9 @@
         <h3>My Cart 🛒</h3>
         <div class="dotted-divider"></div>
       </div>
-
       <div id="cartItemsContainer">
         <p class="handwritten" style="text-align: center;">Loading your cart... ✨</p>
       </div>
-
       <div class="card text" id="cartSummary" style="display: none;">
         <h3>Total: <span id="totalPrice">Rs. 0</span></h3>
         <a href="checkout.html" class="button primary" style="width: 100%; margin-top: 15px;">Proceed to Checkout 🎀</a>
@@ -107,6 +115,7 @@
       </div>
     </div>
 
+    <!-- Product Modal -->
     <div id="productModal" class="modal">
       <div class="modal-content">
         <span class="close" id="closeModal">&times;</span>
@@ -124,13 +133,13 @@
       </div>
     </div>
 
+    <!-- Decorations -->
     <div class="decoration top-left">🌸</div>
     <div class="decoration top-right">🎀</div>
     <div class="decoration bottom-left">🌺</div>
     <div class="decoration bottom-right">🎀</div>
   </div>
-
-  </div>
+</div>
 
 <script src="script.js"></script>
 </body>

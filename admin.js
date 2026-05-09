@@ -54,8 +54,20 @@ async function createProduct(e) {
     e.preventDefault();
     const btn = document.getElementById('uploadBtn');
     const status = document.getElementById('uploadStatus');
+    const files = document.getElementById('pFiles').files;
+    
+    // Validate file sizes (max 5MB per file)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    for (let file of files) {
+        if (file.size > maxSize) {
+            alert(`File "${file.name}" is too large! Maximum size is 5MB per file. 📏`);
+            btn.disabled = false;
+            return;
+        }
+    }
+    
     btn.disabled = true; 
-    status.textContent = "Uploading... ☁️";
+    status.textContent = `Uploading ${files.length} image${files.length > 1 ? 's' : ''}... ☁️`;
 
     const name = document.getElementById('pName').value;
     const price = document.getElementById('pPrice').value;
@@ -63,11 +75,12 @@ async function createProduct(e) {
     const category = document.getElementById('pCategory').value;
     const featured = document.getElementById('pFeatured').checked;
     const desc = document.getElementById('pDesc').value;
-    const files = document.getElementById('pFiles').files;
 
     try {
         const imageUrls = [];
-        for (let file of files) {
+        
+        // Upload all images in parallel for faster performance
+        const uploadPromises = Array.from(files).map(async (file) => {
             const fileName = `${Date.now()}-${file.name}`;
             const { error: upErr } = await _supabase.storage
                 .from('product-images')
@@ -75,8 +88,12 @@ async function createProduct(e) {
             
             if (upErr) throw upErr;
             const { data } = _supabase.storage.from('product-images').getPublicUrl(`products/${fileName}`);
-            imageUrls.push(data.publicUrl);
-        }
+            return data.publicUrl;
+        });
+        
+        // Wait for all uploads to complete
+        const uploadedUrls = await Promise.all(uploadPromises);
+        imageUrls.push(...uploadedUrls);
 
         const { error: dbErr } = await _supabase.from('products').insert([{
             name, 
