@@ -31,13 +31,3 @@ A modern e-commerce platform for handmade crochet products with user authenticat
 
 The application is running at:
 https://crochetmi.vercel.app
-
-## Project Files
-
-- `index.html` - Main shop page
-- `admin.html` - Admin control panel
-- `login.html` - User login/signup
-- `checkout.html` - Order completion
-- `script.js` - Main functionality
-- `admin.js` - Admin features
-- `style.css` - Styling
