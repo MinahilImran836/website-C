@@ -567,15 +567,15 @@ async function checkAuthState() {
       return;
     }
     
-    const logoutBtn = document.querySelector('button[onclick="logout()"]');
+    const logoutBtn = document.getElementById('logoutBtn');
     
     if (session) {
       console.log('✅ User session restored:', session.user.email);
-      // Show logout button if logged in
-      if (logoutBtn) logoutBtn.style.display = 'inline-block';
+      // Show logout button for logged-in users
+      if (logoutBtn) logoutBtn.style.display = 'block';
     } else {
       console.log('🔓 No active session found');
-      // Hide logout button if not logged in
+      // Hide logout button for logged-out users
       if (logoutBtn) logoutBtn.style.display = 'none';
     }
   } catch (error) {
@@ -603,6 +603,12 @@ async function logout() {
 document.addEventListener('DOMContentLoaded', function() {
   // Check authentication state first
   checkAuthState();
+  
+  // Listen for auth state changes
+  _supabase.auth.onAuthStateChange((event, session) => {
+    console.log('Auth state changed:', event, session?.user?.email);
+    checkAuthState(); // Update logout button visibility
+  });
   
   loadSiteLogo();
   loadFeaturedProducts();
