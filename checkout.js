@@ -2,6 +2,133 @@ const supabaseUrl = 'https://irycyypuizmprrmhodlh.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyeWN5eXB1aXptcHJybWhvZGxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTkyMzUsImV4cCI6MjA5MzYzNTIzNX0.u3qCrYJm_LO4qTOTTVOjyoJQGEToTz5Vb5uq4xp6LJk';
 const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
+// --- CUSTOM CONFIRMATION BOX ---
+function customConfirm(message, onConfirm, onCancel) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create confirmation box
+    const confirmBox = document.createElement('div');
+    confirmBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+    `;
+    
+    confirmBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Confirm Action 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button id="confirmYes" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+                Yes ✨
+            </button>
+            <button id="confirmNo" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background-color: #B8AEDE !important; border: 2px solid #B8AEDE !important;">
+                No 🚫
+            </button>
+        </div>
+    `;
+    
+    modal.appendChild(confirmBox);
+    document.body.appendChild(modal);
+    
+    // Add event listeners
+    document.getElementById('confirmYes').onclick = () => {
+        document.body.removeChild(modal);
+        if (onConfirm) onConfirm();
+    };
+    
+    document.getElementById('confirmNo').onclick = () => {
+        document.body.removeChild(modal);
+        if (onCancel) onCancel();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onCancel) onCancel();
+        }
+    };
+}
+
+// --- CUSTOM ALERT BOX ---
+function customAlert(message, onClose) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create alert box
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    `;
+    
+    alertBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Notice 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <button id="alertOk" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+            OK ✨
+        </button>
+    `;
+    
+    modal.appendChild(alertBox);
+    document.body.appendChild(modal);
+    
+    // Add event listener
+    document.getElementById('alertOk').onclick = () => {
+        document.body.removeChild(modal);
+        if (onClose) onClose();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onClose) onClose();
+        }
+    };
+}
+
 // Load checkout logo from Supabase storage
 async function loadCheckoutLogo() {
     try {
@@ -101,7 +228,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
     
     const { data: { user } } = await _supabase.auth.getUser();
     if (!user) {
-        alert("Please login to place an order! 🌸");
+        customAlert("Please login to place an order! 🌸");
         return;
     }
 
@@ -113,37 +240,30 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
 
     // Validate form
     if (!shippingData.name || !shippingData.phone || !shippingData.address) {
-        alert("Please fill in all shipping details! 📝");
+        customAlert("Please fill in all shipping details! 📝");
         return;
     }
 
     // Additional validation checks
     if (shippingData.name.trim().length < 3) {
-        alert("Please enter your full name (at least 3 characters)! 📝");
+        customAlert("Please enter your full name (at least 3 characters)! 📝");
         return;
     }
 
     if (shippingData.phone.trim().length < 10) {
-        alert("Please enter a valid phone number (at least 10 digits)! 📱");
+        customAlert("Please enter a valid phone number (at least 10 digits)! 📱");
         return;
     }
 
     // Validate Pakistani phone format (03xx-xxxxxxx)
     const phoneRegex = /^03\d{2}-?\d{7,8}$/;
     if (!phoneRegex.test(shippingData.phone.trim())) {
-        alert("Please enter a valid Pakistani phone number (format: 03xx-xxxxxxx)! 📱");
+        customAlert("Please enter a valid Pakistani phone number (format: 03xx-xxxxxxx)! 📱");
         return;
     }
 
     if (shippingData.address.trim().length < 10) {
-        alert("Please enter a complete address (at least 10 characters)! 🏠");
-        return;
-    }
-
-    // Check for minimum address components
-    const addressWords = shippingData.address.trim().split(/\s+/);
-    if (addressWords.length < 5) {
-        alert("Please enter a complete address with street, city, and area! 🏠");
+        customAlert("Please enter a complete address (at least 10 characters)! 🏠");
         return;
     }
 
@@ -163,7 +283,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
 
         if (cartError) throw cartError;
         if (!cartItems || cartItems.length === 0) {
-            alert("Your cart is empty! 🛒");
+            customAlert("Your cart is empty! 🛒");
             return;
         }
 
@@ -204,6 +324,6 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
 
     } catch (error) {
         console.error('Checkout error:', error);
-        alert("Error placing order: " + error.message + " ❌");
+        customAlert("Error placing order: " + error.message + " ❌");
     }
 });

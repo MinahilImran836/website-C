@@ -2,6 +2,73 @@ const supabaseUrl = 'https://irycyypuizmprrmhodlh.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyeWN5eXB1aXptcHJybWhvZGxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTkyMzUsImV4cCI6MjA5MzYzNTIzNX0.u3qCrYJm_LO4qTOTTVOjyoJQGEToTz5Vb5uq4xp6LJk';
 const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
+// --- CUSTOM CONFIRMATION BOX ---
+function customConfirm(message, onConfirm, onCancel) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create confirmation box
+    const confirmBox = document.createElement('div');
+    confirmBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+    `;
+    
+    confirmBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Confirm Action 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button id="confirmYes" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+                Yes ✨
+            </button>
+            <button id="confirmNo" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background-color: #B8AEDE !important; border: 2px solid #B8AEDE !important;">
+                No 🚫
+            </button>
+        </div>
+    `;
+    
+    modal.appendChild(confirmBox);
+    document.body.appendChild(modal);
+    
+    // Add event listeners
+    document.getElementById('confirmYes').onclick = () => {
+        document.body.removeChild(modal);
+        if (onConfirm) onConfirm();
+    };
+    
+    document.getElementById('confirmNo').onclick = () => {
+        document.body.removeChild(modal);
+        if (onCancel) onCancel();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onCancel) onCancel();
+        }
+    };
+}
+
 // Load login logo from Supabase storage
 async function loadLoginLogo() {
     try {

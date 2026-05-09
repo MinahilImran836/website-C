@@ -7,6 +7,133 @@ const supabaseUrl = 'https://irycyypuizmprrmhodlh.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyeWN5eXB1aXptcHJybWhvZGxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTkyMzUsImV4cCI6MjA5MzYzNTIzNX0.u3qCrYJm_LO4qTOTTVOjyoJQGEToTz5Vb5uq4xp6LJk';
 const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
+// --- CUSTOM CONFIRMATION BOX ---
+function customConfirm(message, onConfirm, onCancel) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create confirmation box
+    const confirmBox = document.createElement('div');
+    confirmBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+    `;
+    
+    confirmBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Confirm Action 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button id="confirmYes" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+                Yes ✨
+            </button>
+            <button id="confirmNo" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background-color: #B8AEDE !important; border: 2px solid #B8AEDE !important;">
+                No 🚫
+            </button>
+        </div>
+    `;
+    
+    modal.appendChild(confirmBox);
+    document.body.appendChild(modal);
+    
+    // Add event listeners
+    document.getElementById('confirmYes').onclick = () => {
+        document.body.removeChild(modal);
+        if (onConfirm) onConfirm();
+    };
+    
+    document.getElementById('confirmNo').onclick = () => {
+        document.body.removeChild(modal);
+        if (onCancel) onCancel();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onCancel) onCancel();
+        }
+    };
+}
+
+// --- CUSTOM ALERT BOX ---
+function customAlert(message, onClose) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create alert box
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    `;
+    
+    alertBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Notice 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <button id="alertOk" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+            OK ✨
+        </button>
+    `;
+    
+    modal.appendChild(alertBox);
+    document.body.appendChild(modal);
+    
+    // Add event listener
+    document.getElementById('alertOk').onclick = () => {
+        document.body.removeChild(modal);
+        if (onClose) onClose();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onClose) onClose();
+        }
+    };
+}
+
 let currentSlide = 0;
 let selectedQuantity = 1;
 
@@ -160,15 +287,16 @@ async function addToCart(productId) {
 
   const { data: { user } } = await _supabase.auth.getUser();
   if (!user) {
-    alert("Please login to add items to cart! 🌸");
-    window.location.href = 'login.html';
+    customAlert("Please login to add items to cart! 🌸", () => {
+      window.location.href = 'login.html';
+    });
     return;
   }
 
   try {
     const { data: product } = await _supabase.from('products').select('*').eq('id', productId).single();
     if (product.quantity < selectedQuantity) {
-        alert(`Only ${product.quantity} left!`);
+        customAlert(`Only ${product.quantity} left!`);
         return;
     }
 
@@ -180,12 +308,13 @@ async function addToCart(productId) {
       await _supabase.from('cart').insert([{ user_id: user.id, product_id: productId, quantity: selectedQuantity }]);
     }
 
-    alert("Added to cart! 🛒");
-    closeModal();
-    switchTab('cart-section');
+    customAlert("Added to cart! 🛒", () => {
+      closeModal();
+      switchTab('cart-section');
+    });
   } catch (err) {
     console.error(err);
-    alert("Error adding to cart.");
+    customAlert("Error adding to cart.");
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "Add to Cart 🎀"; }
   }
@@ -308,7 +437,7 @@ async function updateCartQuantity(cartItemId, change) {
             .single();
 
         if (!product) {
-            alert('Product not found! ❌');
+            customAlert('Product not found! ❌');
             return;
         }
 
@@ -318,7 +447,7 @@ async function updateCartQuantity(cartItemId, change) {
             const requestedIncrease = change;
             
             if (requestedIncrease > availableStock) {
-                alert(`Only ${availableStock} items available in stock! 📦`);
+                customAlert(`Only ${availableStock} items available in stock! 📦`);
                 return;
             }
         }
@@ -349,53 +478,53 @@ async function updateCartQuantity(cartItemId, change) {
 
     } catch (error) {
         console.error('Error updating cart quantity:', error);
-        alert('Error updating quantity. Please try again! ❌');
+        customAlert('Error updating quantity. Please try again! ❌');
     }
 }
 
 async function removeFromCart(cartItemId) {
-    if (!confirm('Remove this item from your cart? 🎀')) return;
+    customConfirm('Remove this item from your cart? 🎀', async () => {
+        try {
+            const item = cartItems.find(i => i.id === cartItemId);
+            if (!item) return;
 
-    try {
-        const item = cartItems.find(i => i.id === cartItemId);
-        if (!item) return;
-
-        // Get current product stock
-        const { data: product } = await _supabase
-            .from('products')
-            .select('quantity')
-            .eq('id', item.product_id)
-            .single();
-
-        // Delete from cart
-        const { error: cartError } = await _supabase
-            .from('cart')
-            .delete()
-            .eq('id', cartItemId);
-
-        if (cartError) throw cartError;
-
-        // Return stock to products table
-        if (product) {
-            const { error: stockError } = await _supabase
+            // Get current product stock
+            const { data: product } = await _supabase
                 .from('products')
-                .update({ quantity: product.quantity + item.quantity })
-                .eq('id', item.product_id);
+                .select('quantity')
+                .eq('id', item.product_id)
+                .single();
 
-            if (stockError) {
-                console.warn('Stock return failed:', stockError);
-                // Don't fail the cart operation if stock update fails
+            // Delete from cart
+            const { error: cartError } = await _supabase
+                .from('cart')
+                .delete()
+                .eq('id', cartItemId);
+
+            if (cartError) throw cartError;
+
+            // Return stock to products table
+            if (product) {
+                const { error: stockError } = await _supabase
+                    .from('products')
+                    .update({ quantity: product.quantity + item.quantity })
+                    .eq('id', item.product_id);
+
+                if (stockError) {
+                    console.warn('Stock return failed:', stockError);
+                    // Don't fail the cart operation if stock update fails
+                }
             }
+
+            // Remove from local array and refresh
+            cartItems = cartItems.filter(cartItem => cartItem.id !== cartItemId);
+            displayCartItems();
+
+        } catch (error) {
+            console.error('Error removing from cart:', error);
+            customAlert('Error removing item. Please try again! ❌');
         }
-
-        // Remove from local array and refresh
-        cartItems = cartItems.filter(cartItem => cartItem.id !== cartItemId);
-        displayCartItems();
-
-    } catch (error) {
-        console.error('Error removing from cart:', error);
-        alert('Error removing item. Please try again! ❌');
-    }
+    });
 }
 
 // --- 6. ORDERS LOGIC ---
@@ -419,21 +548,69 @@ async function loadOrders() {
     return;
   }
 
-  container.innerHTML = orders.map(order => {
+  // Fetch order items with product details for each order
+  const ordersWithItems = await Promise.all(
+    orders.map(async (order) => {
+      const { data: orderItems, error: itemsError } = await _supabase
+        .from('order_items')
+        .select(`
+          *,
+          products (
+            id,
+            name,
+            price,
+            images
+          )
+        `)
+        .eq('order_id', order.id);
+
+      if (itemsError) {
+        console.error('❌ Order items error:', itemsError);
+        return { ...order, items: [] };
+      }
+
+      return { ...order, items: orderItems || [] };
+    })
+  );
+
+  container.innerHTML = ordersWithItems.map(order => {
     const canMarkReceived = order.status === 'Delivered';
     
+    const itemsHTML = order.items && order.items.length > 0 
+      ? order.items.map(item => {
+          const product = item.products;
+          const productImage = product?.images?.[0] || 'images/placeholder.jpg';
+          
+          return `
+            <div class="card inventory-item" style="margin-bottom: 10px;">
+              <img src="${productImage}" class="admin-thumb" alt="${product.name || 'Product'}" style="width: 60px; height: 60px;">
+              <div class="item-info">
+                <p class="item-name">${product.name || 'Unknown Product'}</p>
+                <p class="price">Rs. ${item.unit_price} × ${item.quantity}</p>
+                <p style="color: var(--rose); font-weight: bold;">Total: Rs. ${item.unit_price * item.quantity}</p>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="handwritten">No items found for this order</p>';
+    
     return `
-    <div class="card" style="padding: 20px; margin-bottom: 15px; position: relative;">
+      <div class="card" style="padding: 20px; margin-bottom: 15px; position: relative;">
         <p style="margin-bottom: 8px;"><strong>Order ID:</strong> #${String(order.id).padStart(5, '0')}</p>
         
         <p style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
             <strong>Status:</strong> 
-            <span class="item-tag" style="position: static !important; transform: none !important; margin: 0 !important; display: inline-block !important; font-size: 1.1em; padding: 8px 12px;">
+            <span class="item-tag" style="position: static !important; transform: none !important; margin: 0 !important; display: inline-block !important; font-size: 1em; padding: 8px 12px; margin-left: 8px;">
                 ${order.status}
             </span>
         </p>
         
         <p style="margin-bottom: 8px;"><strong>Total:</strong> Rs. ${order.total_price}</p>
+        
+        <div style="margin-bottom: 15px;">
+          <h4 style="margin-bottom: 10px; color: var(--rose);">Order Items 🛍️</h4>
+          ${itemsHTML}
+        </div>
         
         <p class="handwritten" style="font-size: 0.9rem; margin-top: 10px; color: #666;">
             To: ${order.shipping_address}
@@ -444,27 +621,28 @@ async function loadOrders() {
                 Mark as Received ✅
             </button>
         ` : ''}
-    </div>
-  `}).join('');
+      </div>
+    `;
+  }).join('');
 }
 
 async function markAsReceived(orderId) {
-    if (!confirm('Have you received your order? This will mark it as completed! ✅')) return;
+    customConfirm('Have you received your order? This will mark it as completed! ✅', async () => {
+        try {
+            const { error } = await _supabase
+                .from('orders')
+                .update({ status: 'Completed' })
+                .eq('id', orderId);
 
-    try {
-        const { error } = await _supabase
-            .from('orders')
-            .update({ status: 'Completed' })
-            .eq('id', orderId);
+            if (error) throw error;
 
-        if (error) throw error;
-
-        alert('Thank you! Your order has been marked as received and completed! 🎉');
-        loadOrders();
-    } catch (error) {
-        console.error('Error marking order as received:', error);
-        alert('Error updating order status! ❌');
-    }
+            customAlert('Thank you! Your order has been marked as received and completed! 🎉');
+            loadOrders();
+        } catch (error) {
+            console.error('Error marking order as received:', error);
+            customAlert('Error updating order status! ❌');
+        }
+    });
 }
 
 // --- 6. SLIDESHOW ---
@@ -584,11 +762,13 @@ function resetAutoSlide() {
 // --- 8. AUTHENTICATION PERSISTENCE ---
 async function checkAuthState() {
   try {
+    console.log('🔍 Checking auth state...');
+    
     // Check if there's an existing session
     const { data: { session }, error } = await _supabase.auth.getSession();
     
     if (error) {
-      console.error('Error checking auth state:', error);
+      console.error('❌ Error checking auth state:', error);
       return;
     }
     
@@ -596,6 +776,27 @@ async function checkAuthState() {
     
     if (session) {
       console.log('✅ User session restored:', session.user.email);
+      console.log('📅 Session expires at:', session.expires_at ? new Date(session.expires_at * 1000) : 'No expiry');
+      
+      // Check if session is about to expire (within 5 minutes)
+      if (session.expires_at) {
+        const now = Math.floor(Date.now() / 1000);
+        const timeUntilExpiry = session.expires_at - now;
+        const minutesUntilExpiry = Math.floor(timeUntilExpiry / 60);
+        
+        console.log(`⏰ Session expires in ${minutesUntilExpiry} minutes`);
+        
+        if (minutesUntilExpiry < 5) {
+          console.log('⚠️ Session expiring soon, attempting refresh...');
+          // Try to refresh session
+          const { error: refreshError } = await _supabase.auth.refreshSession();
+          if (refreshError) {
+            console.error('❌ Failed to refresh session:', refreshError);
+          } else {
+            console.log('✅ Session refreshed successfully');
+          }
+        }
+      }
       
       // Check if this is the admin user and redirect if needed
       const adminEmail = 'minahilimran836@gmail.com';
@@ -616,7 +817,7 @@ async function checkAuthState() {
       if (logoutBtn) logoutBtn.style.display = 'none';
     }
   } catch (error) {
-    console.error('Auth state check failed:', error);
+    console.error('❌ Auth state check failed:', error);
   }
 }
 
@@ -626,7 +827,7 @@ async function logout() {
     const { error } = await _supabase.auth.signOut();
     if (error) {
       console.error('Logout error:', error);
-      alert('Error logging out!');
+      customAlert('Error logging out!');
     } else {
       console.log('✅ Logged out successfully');
       window.location.href = 'login.html';
@@ -643,9 +844,22 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // Listen for auth state changes
   _supabase.auth.onAuthStateChange((event, session) => {
-    console.log('Auth state changed:', event, session?.user?.email);
+    console.log('🔄 Auth state changed:', event, session?.user?.email);
+    
+    if (event === 'SIGNED_OUT') {
+      console.log('❌ User was signed out unexpectedly');
+      console.log('🔍 Possible reasons:');
+      console.log('  - Session expired');
+      console.log('  - Network connectivity issue');
+      console.log('  - Manual logout');
+      console.log('  - Security policy violation');
+      return;
+    }
     
     if (session && event === 'SIGNED_IN') {
+      console.log('✅ User signed in:', session.user.email);
+      console.log('📅 New session expires at:', session.expires_at ? new Date(session.expires_at * 1000) : 'No expiry');
+      
       // Check if this is admin user and redirect appropriately
       const adminEmail = 'minahilimran836@gmail.com';
       if (session.user.email.toLowerCase() === adminEmail.toLowerCase()) {
@@ -657,7 +871,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
     }
-    
+
     checkAuthState(); // Update logout button visibility
   });
   

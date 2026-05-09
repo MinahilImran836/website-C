@@ -2,14 +2,142 @@ const supabaseUrl = 'https://irycyypuizmprrmhodlh.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyeWN5eXB1aXptcHJybWhvZGxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTkyMzUsImV4cCI6MjA5MzYzNTIzNX0.u3qCrYJm_LO4qTOTTVOjyoJQGEToTz5Vb5uq4xp6LJk';
 const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
+// --- CUSTOM CONFIRMATION BOX ---
+function customConfirm(message, onConfirm, onCancel) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create confirmation box
+    const confirmBox = document.createElement('div');
+    confirmBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+    `;
+    
+    confirmBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Confirm Action 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button id="confirmYes" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+                Yes ✨
+            </button>
+            <button id="confirmNo" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background-color: #B8AEDE !important; border: 2px solid #B8AEDE !important;">
+                No 🚫
+            </button>
+        </div>
+    `;
+    
+    modal.appendChild(confirmBox);
+    document.body.appendChild(modal);
+    
+    // Add event listeners
+    document.getElementById('confirmYes').onclick = () => {
+        document.body.removeChild(modal);
+        if (onConfirm) onConfirm();
+    };
+    
+    document.getElementById('confirmNo').onclick = () => {
+        document.body.removeChild(modal);
+        if (onCancel) onCancel();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onCancel) onCancel();
+        }
+    };
+}
+
+// --- CUSTOM ALERT BOX ---
+function customAlert(message, onClose) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        font-family: 'Comfortaa', cursive;
+    `;
+    
+    // Create alert box
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--pink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    `;
+    
+    alertBox.innerHTML = `
+        <h3 style="margin-bottom: 15px; color: var(--text);">Notice 🌸</h3>
+        <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">${message}</p>
+        <button id="alertOk" class="button primary" style="flex: 1; height: 45px !important; min-height: 45px !important; padding: 8px 16px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important;">
+            OK ✨
+        </button>
+    `;
+    
+    modal.appendChild(alertBox);
+    document.body.appendChild(modal);
+    
+    // Add event listener
+    document.getElementById('alertOk').onclick = () => {
+        document.body.removeChild(modal);
+        if (onClose) onClose();
+    };
+    
+    // Close on backdrop click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+            if (onClose) onClose();
+        }
+    };
+}
+
 // --- 1. SECURITY & INITIALIZATION ---
 async function secureCheck() {
     const { data: { user } } = await _supabase.auth.getUser();
     const adminEmail = 'minahilimran836@gmail.com'; 
 
     if (!user || user.email.toLowerCase() !== adminEmail.toLowerCase()) {
-        alert("Restricted Access! 🌸");
-        window.location.href = 'login.html';
+        customAlert("Restricted Access! 🌸", () => {
+            window.location.href = 'login.html';
+        });
     } else {
         document.getElementById('adminBody').style.display = 'flex'; // Changed to flex for centering
         loadAdminLogo(); // Load logo from Supabase
@@ -60,7 +188,7 @@ async function createProduct(e) {
     const maxSize = 5 * 1024 * 1024; // 5MB
     for (let file of files) {
         if (file.size > maxSize) {
-            alert(`File "${file.name}" is too large! Maximum size is 5MB per file. 📏`);
+            customAlert(`File "${file.name}" is too large! Maximum size is 5MB per file. 📏`);
             btn.disabled = false;
             return;
         }
@@ -354,66 +482,65 @@ async function editProduct(id) {
         };
         
     } catch (err) {
-        alert("Error loading product: " + err.message);
+        customAlert("Error loading product: " + err.message);
     }
 }
 
 async function deleteProduct(id, urls) {
-    if(!confirm("Are you sure you want to delete this creation? 🎀")) return;
-    try {
-        const paths = urls.map(u => {
-            console.log('Processing URL:', u);
-            
-            // Supabase URLs are usually: https://[project-id].supabase.co/storage/v1/object/public/product-images/products/[filename]
-            // We need to extract: products/[filename]
-            
-            // Try to match the standard Supabase public URL pattern
-            const publicMatch = u.match(/\/product-images\/public\/(.+)/);
-            if (publicMatch) {
-                const path = publicMatch[1];
-                console.log('Extracted path (public):', path);
+    customConfirm("Are you sure you want to delete this creation? 🎀", async () => {
+        try {
+            const paths = urls.map(u => {
+                console.log('Processing URL:', u);
+                
+                // Supabase URLs are usually: https://[project-id].supabase.co/storage/v1/object/public/product-images/products/[filename]
+                // We need to extract: products/[filename]
+                
+                // Try to match the standard Supabase public URL pattern
+                const publicMatch = u.match(/\/product-images\/public\/(.+)/);
+                if (publicMatch) {
+                    const path = publicMatch[1];
+                    console.log('Extracted path (public):', path);
+                    return path;
+                }
+                
+                // Alternative pattern: /product-images/[filename]
+                const altMatch = u.match(/\/product-images\/(.+)/);
+                if (altMatch) {
+                    const path = altMatch[1];
+                    console.log('Extracted path (alt):', path);
+                    return path;
+                }
+                
+                // Fallback: try to get filename from URL
+                const urlParts = u.split('/');
+                const filename = urlParts[urlParts.length - 1];
+                const path = 'products/' + filename;
+                console.log('Extracted path (fallback):', path);
                 return path;
-            }
+            });
+
+            // Delete all images from storage
+            const deletePromises = paths.map(path => 
+                _supabase.storage.from('product-images').remove(path)
+            );
             
-            // Alternative pattern: /product-images/[filename]
-            const altMatch = u.match(/\/product-images\/(.+)/);
-            if (altMatch) {
-                const path = altMatch[1];
-                console.log('Extracted path (alt):', path);
-                return path;
-            }
+            await Promise.all(deletePromises);
             
-            // Fallback: try to get filename from URL
-            const urlParts = u.split('/');
-            const filename = urlParts[urlParts.length - 1];
-            const path = 'products/' + filename;
-            console.log('Extracted path (fallback):', path);
-            return path;
-        });
-        
-        console.log('Deleting paths:', paths);
-        
-        // Delete images from storage
-        console.log('Attempting to delete paths from storage:', paths);
-        const { error: storageError, data: storageData } = await _supabase.storage.from('product-images').remove(paths);
-        
-        if (storageError) {
-            console.error('Storage deletion failed:', storageError);
-            alert(`Warning: Could not delete images from storage: ${storageError.message}`);
-        } else {
-            console.log('Storage deletion successful:', storageData);
+            // Delete product from database
+            const { error } = await _supabase
+                .from('products')
+                .delete()
+                .eq('id', id);
+
+            if (error) throw error;
+
+            customAlert('Product deleted successfully! 🎀');
+            loadInventory();
+        } catch (err) {
+            console.error('Delete error:', err);
+            customAlert("Error deleting: " + err.message);
         }
-        
-        // Delete product from database
-        const { error } = await _supabase.from('products').delete().eq('id', id);
-        if (error) throw error;
-        
-        alert("Product deleted successfully! 🎀" + (storageError ? " (Images may remain in storage)" : ""));
-        loadInventory();
-    } catch (err) {
-        console.error('Delete error:', err);
-        alert("Error deleting: " + err.message);
-    }
+    });
 }
 
 // --- 5. ORDER MANAGEMENT ---
@@ -455,101 +582,172 @@ async function loadOrders() {
         console.log('📋 First order:', orders[0]);
     }
 
-    list.innerHTML = orders.map(o => {
+    // Fetch order items with product details for each order
+    const ordersWithItems = await Promise.all(
+        orders.map(async (order) => {
+            const { data: orderItems, error: itemsError } = await _supabase
+                .from('order_items')
+                .select(`
+                    *,
+                    products (
+                        id,
+                        name,
+                        price,
+                        images
+                    )
+                `)
+                .eq('order_id', order.id);
+
+            if (itemsError) {
+                console.error('❌ Order items error:', itemsError);
+                return { ...order, items: [] };
+            }
+
+            console.log(`📦 Order ${order.id} items:`, orderItems);
+            return { ...order, items: orderItems || [] };
+        })
+    );
+
+    list.innerHTML = ordersWithItems.map(o => {
         const nextStatus = STATUS_FLOW[o.status];
         const canAdvance = nextStatus && o.status !== 'Completed' && o.status !== 'Cancelled';
         const canCancel = o.status !== 'Completed' && o.status !== 'Cancelled' && o.status !== 'Delivered';
         const canDelete = o.status === 'Cancelled';
 
+        const itemsHTML = o.items && o.items.length > 0 
+            ? o.items.map(item => {
+                const product = item.products;
+                const productImage = product?.images?.[0] || 'images/placeholder.jpg';
+                
+                return `
+                    <div class="card inventory-item" style="margin-bottom: 10px;">
+                        <img src="${productImage}" class="admin-thumb" alt="${product.name || 'Product'}">
+                        <div class="item-info">
+                            <p class="item-name">${product.name || 'Unknown Product'}</p>
+                            <p class="price">Rs. ${item.unit_price} × ${item.quantity}</p>
+                            <p style="color: var(--rose); font-weight: bold;">Total: Rs. ${item.unit_price * item.quantity}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('')
+            : '<p class="handwritten">No items found for this order</p>';
+
         return `
-        <div class="card" style="padding: 15px; margin-bottom: 15px;">
-            <p style="margin-bottom: 5px;"><strong>Order #${o.id}</strong></p>
-            <p style="margin-bottom: 5px;">
-                <strong>Status:</strong> 
-                <span class="item-tag" style="font-size: 0.9em; padding: 5px 10px;">${o.status}</span>
-            </p>
-            <p style="margin-bottom: 5px;"><strong>Total:</strong> Rs. ${o.total_price}</p>
-            <p style="font-size: 0.8em; margin-bottom: 10px; color: #666;">${o.shipping_address}</p>
-            
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                ${canAdvance ? `
-                    <button onclick="advanceStatus(${o.id}, '${o.status}')" class="button primary" style="flex: 1; min-width: 120px;">
-                        ${nextStatus} ➡️
-                    </button>
-                ` : ''}
+            <div class="card" style="padding: 15px; margin-bottom: 15px;">
+                <p style="margin-bottom: 5px;"><strong>Order #${o.id}</strong></p>
+                <p style="margin-bottom: 5px;">
+                    <strong>Status:</strong> 
+                    <span class="item-tag" style="font-size: 1em; padding: 8px 12px; position: static; display: inline-block; margin-left: 8px;">${o.status}</span>
+                </p>
+                <p style="margin-bottom: 5px;"><strong>Total:</strong> Rs. ${o.total_price}</p>
+                <p style="font-size: 0.8em; margin-bottom: 15px; color: #666;">${o.shipping_address}</p>
                 
-                ${canCancel ? `
-                    <button onclick="cancelOrder(${o.id})" class="delete-btn" style="flex: 1; min-width: 120px; background: var(--rose);">
-                        Cancel 🚫
-                    </button>
-                ` : ''}
+                <div style="margin-bottom: 10px;">
+                    <h4 style="margin-bottom: 10px; color: var(--rose);">Order Items 🛍️</h4>
+                    ${itemsHTML}
+                </div>
                 
-                ${canDelete ? `
-                    <button onclick="deleteOrder(${o.id})" class="delete-btn" style="flex: 1; min-width: 120px; background: #666;">
-                        Delete Forever 🗑️
-                    </button>
-                ` : ''}
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    ${canAdvance ? `
+                        <button onclick="advanceStatus(${o.id}, '${o.status}')" class="button primary" style="flex: 1; min-width: 120px;">
+                            ${nextStatus} ➡️
+                        </button>
+                    ` : ''}
+                    
+                    ${canCancel ? `
+                        <button onclick="cancelOrder(${o.id})" class="delete-btn" style="flex: 1; min-width: 120px; background: var(--rose);">
+                            Cancel 🚫
+                        </button>
+                    ` : ''}
+                    
+                    ${canDelete ? `
+                        <button onclick="deleteOrder(${o.id})" class="delete-btn" style="flex: 1; min-width: 120px; background: #666;">
+                            Delete Forever 🗑️
+                        </button>
+                    ` : ''}
+                </div>
             </div>
-        </div>
-    `}).join('');
+        `;
+    }).join('');
 }
 
 async function advanceStatus(orderId, currentStatus) {
-    if (!confirm(`Advance order #${orderId} to ${STATUS_FLOW[currentStatus]}?`)) return;
+    customConfirm(`Advance order #${orderId} to ${STATUS_FLOW[currentStatus]}?`, async () => {
+        try {
+            const nextStatus = STATUS_FLOW[currentStatus];
+            const { error } = await _supabase
+                .from('orders')
+                .update({ status: nextStatus })
+                .eq('id', orderId);
 
-    try {
-        const nextStatus = STATUS_FLOW[currentStatus];
-        const { error } = await _supabase
-            .from('orders')
-            .update({ status: nextStatus })
-            .eq('id', orderId);
+            if (error) throw error;
 
-        if (error) throw error;
-
-        alert(`Order #${orderId} status updated to ${nextStatus}! ✅`);
-        loadOrders();
-    } catch (error) {
-        console.error('Error updating status:', error);
-        alert('Error updating order status! ❌');
-    }
+            customAlert(`Order #${orderId} status updated to ${nextStatus}! ✅`);
+            loadOrders();
+        } catch (error) {
+            console.error('Error updating status:', error);
+            customAlert('Error updating order status! ❌');
+        }
+    });
 }
 
 async function cancelOrder(orderId) {
-    if (!confirm(`Are you sure you want to cancel order #${orderId}? This cannot be undone! 🚫`)) return;
+    customConfirm(`Are you sure you want to cancel order #${orderId}? This cannot be undone! 🚫`, async () => {
+        try {
+            const { error } = await _supabase
+                .from('orders')
+                .update({ status: 'Cancelled' })
+                .eq('id', orderId);
 
-    try {
-        const { error } = await _supabase
-            .from('orders')
-            .update({ status: 'Cancelled' })
-            .eq('id', orderId);
+            if (error) throw error;
 
-        if (error) throw error;
-
-        alert(`Order #${orderId} has been cancelled! 🚫`);
-        loadOrders();
-    } catch (error) {
-        console.error('Error cancelling order:', error);
-        alert('Error cancelling order! ❌');
-    }
+            customAlert(`Order #${orderId} has been cancelled! 🚫`);
+            loadOrders();
+        } catch (error) {
+            console.error('Error cancelling order:', error);
+            customAlert('Error cancelling order! ❌');
+        }
+    });
 }
 
 async function deleteOrder(orderId) {
-    if (!confirm(`PERMANENTLY delete cancelled order #${orderId}? This cannot be undone! 🗑️`)) return;
+    customConfirm(`PERMANENTLY delete cancelled order #${orderId}? This cannot be undone! 🗑️`, async () => {
 
     try {
-        const { error } = await _supabase
+        console.log(`🗑️ Deleting order items for order #${orderId}...`);
+        
+        // First, delete all order_items that reference this order
+        const { error: itemsError } = await _supabase
+            .from('order_items')
+            .delete()
+            .eq('order_id', orderId);
+
+        if (itemsError) {
+            console.error('❌ Error deleting order items:', itemsError);
+            throw itemsError;
+        }
+
+        console.log(`✅ Order items deleted for order #${orderId}`);
+        
+        // Then, delete the order itself
+        const { error: orderError } = await _supabase
             .from('orders')
             .delete()
             .eq('id', orderId);
 
-        if (error) throw error;
+        if (orderError) {
+            console.error('❌ Error deleting order:', orderError);
+            throw orderError;
+        }
 
-        alert(`Cancelled order #${orderId} has been permanently deleted! 🗑️`);
+        console.log(`✅ Order #${orderId} deleted successfully`);
+        customAlert(`Cancelled order #${orderId} has been permanently deleted! 🗑️`);
         loadOrders();
     } catch (error) {
         console.error('Error deleting order:', error);
-        alert('Error deleting order! ❌');
+        customAlert('Error deleting order! ❌');
     }
+    });
 }
 
 async function adminLogout() {
@@ -558,7 +756,7 @@ async function adminLogout() {
         window.location.href = 'index.html';
     } catch (error) {
         console.error('Logout error:', error);
-        alert('Error logging out! ❌');
+        customAlert('Error logging out! ❌');
     }
 }
 
