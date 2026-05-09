@@ -846,6 +846,20 @@ document.addEventListener('DOMContentLoaded', function() {
   _supabase.auth.onAuthStateChange((event, session) => {
     console.log('🔄 Auth state changed:', event, session?.user?.email);
     
+    // Refresh UI components when auth state changes
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+      // Reload current tab content to reflect auth changes
+      const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
+      if (currentTab) {
+        setTimeout(() => {
+          if (currentTab === 'cart-section') loadCart();
+          if (currentTab === 'orders-section') loadOrders();
+          if (currentTab === 'gallery-section') loadGallery();
+        }, 100);
+      }
+    }
+    console.log('🔄 Auth state changed:', event, session?.user?.email);
+    
     if (event === 'SIGNED_OUT') {
       console.log('❌ User was signed out unexpectedly');
       console.log('🔍 Possible reasons:');
@@ -877,7 +891,25 @@ document.addEventListener('DOMContentLoaded', function() {
   
   loadSiteLogo();
   loadFeaturedProducts();
-
+  
+  // Periodic auth state check for cross-device sync
+  setInterval(async () => {
+    const { data: { session } } = await _supabase.auth.getSession();
+    const { data: { user } } = await _supabase.auth.getUser();
+    
+    // If session exists but user doesn't match, refresh auth state
+    if (session && !user) {
+      console.log('🔄 Syncing auth state across devices...');
+      checkAuthState();
+      // Reload current tab content
+      const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
+      if (currentTab) {
+        if (currentTab === 'cart-section') loadCart();
+        if (currentTab === 'orders-section') loadOrders();
+      }
+    }
+  }, 5000); // Check every 5 seconds
+  
   // Modal Close Controls
   const closeBtn = document.getElementById('closeModal');
   if (closeBtn) closeBtn.onclick = closeModal;
