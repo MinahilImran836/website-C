@@ -809,6 +809,67 @@ body {
    MEDIA QUERIES
 ========================= */
 
+/* Mobile responsive fixes */
+@media (max-width: 480px) {
+  .featured-content.square-layout {
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+  }
+  
+  .featured-static-container {
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  .featured-image-wrapper {
+    overflow: hidden; /* Hide arrows on mobile */
+  }
+  
+  .slide-arrow {
+    display: none; /* Hide arrows on mobile */
+  }
+  
+  #featuredDots {
+    display: none; /* Hide dots on mobile */
+  }
+  
+  /* Mobile navigation fixes for both admin and main page */
+  .tabs {
+    flex-wrap: nowrap; /* Keep all tabs in one line */
+    gap: 3px;
+    padding: 6px 4px;
+    overflow-x: auto; /* Allow horizontal scroll if needed */
+    -webkit-overflow-scrolling: touch; /* Smooth mobile scrolling */
+  }
+  
+  .nav-tab {
+    flex: 1 1 auto; /* Equal distribution, can shrink/grow */
+    min-width: 0; /* Allow shrinking below content size */
+    font-size: 0.65em; /* Smaller font to fit */
+    padding: 4px 2px; /* Minimal padding */
+    min-height: 32px; /* Compact height */
+    white-space: nowrap; /* No text wrapping */
+    text-align: center;
+  }
+  
+  /* Remove all ordering hacks - let them flow naturally */
+  body:not(#adminBody) .nav-tab:nth-child(4),
+  body:not(#adminBody) .nav-tab:nth-child(5),
+  body:not(#adminBody) .nav-tab:nth-child(4),
+  #adminBody .nav-tab:nth-child(4) {
+    order: unset;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  
+  /* Admin page specific - ensure 4 tabs fit in one line */
+  #adminBody .nav-tab {
+    font-size: 0.7em; /* Slightly larger since only 4 tabs */
+    padding: 5px 3px; /* Slightly more padding */
+  }
+}
+
 @media (min-width: 500px) {
   .gallery-grid {
     gap: 15px;

@@ -55,6 +55,12 @@
              </label>
              <input type="file" id="pFiles" multiple accept="image/*">
           </div>
+          
+          <!-- Image Preview Area -->
+          <div id="imagePreview" style="margin-top: 15px; display: none;">
+            <p class="handwritten" style="margin-bottom: 10px; color: var(--rose);">Selected Images 📸:</p>
+            <div id="previewContainer" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;"></div>
+          </div>
 
           <button type="submit" class="button primary" style="width: 100%; margin-top: 15px;" id="uploadBtn">Publish ✨</button>
         </form>

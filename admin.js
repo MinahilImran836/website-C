@@ -117,6 +117,130 @@ async function createProduct(e) {
 
 document.getElementById('productForm').addEventListener('submit', createProduct);
 
+// --- Image Preview Functionality ---
+document.getElementById('pFiles').addEventListener('change', function(e) {
+    const files = e.target.files;
+    const previewDiv = document.getElementById('imagePreview');
+    const previewContainer = document.getElementById('previewContainer');
+    
+    if (files.length > 0) {
+        previewDiv.style.display = 'block';
+        previewContainer.innerHTML = '';
+        
+        Array.from(files).forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewItem = document.createElement('div');
+                    previewItem.style.cssText = `
+                        position: relative;
+                        width: 80px;
+                        height: 80px;
+                        border-radius: 10px;
+                        overflow: hidden;
+                        border: 2px solid var(--pink);
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                    `;
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.cssText = `
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                    `;
+                    
+                    const label = document.createElement('div');
+                    label.textContent = `${index + 1}`;
+                    label.style.cssText = `
+                        position: absolute;
+                        top: 2px;
+                        left: 2px;
+                        background: var(--rose);
+                        color: white;
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 10px;
+                        font-weight: bold;
+                        font-family: 'Comfortaa', cursive;
+                    `;
+                    
+                    const removeBtn = document.createElement('div');
+                    removeBtn.innerHTML = '×';
+                    removeBtn.style.cssText = `
+                        position: absolute;
+                        top: 2px;
+                        right: 2px;
+                        background: var(--rose);
+                        color: white;
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 14px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                        z-index: 10;
+                    `;
+                    removeBtn.title = 'Remove this image';
+                    
+                    // Add hover effect
+                    removeBtn.addEventListener('mouseenter', () => {
+                        removeBtn.style.background = '#ff4757';
+                        removeBtn.style.transform = 'scale(1.1)';
+                    });
+                    removeBtn.addEventListener('mouseleave', () => {
+                        removeBtn.style.background = 'var(--rose)';
+                        removeBtn.style.transform = 'scale(1)';
+                    });
+                    
+                    // Add click handler to remove image
+                    removeBtn.addEventListener('click', () => {
+                        removeImageFromPreview(index);
+                    });
+                    
+                    previewItem.appendChild(img);
+                    previewItem.appendChild(label);
+                    previewItem.appendChild(removeBtn);
+                    previewContainer.appendChild(previewItem);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    } else {
+        previewDiv.style.display = 'none';
+        previewContainer.innerHTML = '';
+    }
+});
+
+// --- Remove Image from Preview Function ---
+function removeImageFromPreview(indexToRemove) {
+    const fileInput = document.getElementById('pFiles');
+    const previewContainer = document.getElementById('previewContainer');
+    
+    // Create new FileList without the removed image
+    const files = Array.from(fileInput.files);
+    const newFiles = files.filter((file, index) => index !== indexToRemove);
+    
+    // Create a new DataTransfer object to set the updated file list
+    const dataTransfer = new DataTransfer();
+    newFiles.forEach(file => dataTransfer.items.add(file));
+    
+    // Update the file input with the new file list
+    fileInput.files = dataTransfer.files;
+    
+    // Trigger the change event to regenerate the preview
+    const event = new Event('change', { bubbles: true });
+    fileInput.dispatchEvent(event);
+}
+
 // --- 4. MANAGE INVENTORY (UPDATE & DELETE) ---
 async function loadInventory() {
     const list = document.getElementById('inventoryList');
