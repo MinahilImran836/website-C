@@ -492,9 +492,28 @@ async function loadFeaturedProducts() {
         featuredProducts = products || [];
 
         if (featuredProducts.length > 0) {
-            createDots();
             updateFeaturedDisplay();
-            startAutoSlide();
+            
+            // Only show slideshow controls if there are multiple products
+            const prevArrow = document.querySelector('.prev-arrow');
+            const nextArrow = document.querySelector('.next-arrow');
+            const dotsContainer = document.getElementById('featuredDots');
+            
+            if (featuredProducts.length > 1) {
+                // Multiple products - show controls and start slideshow
+                if (prevArrow) prevArrow.style.display = 'block';
+                if (nextArrow) nextArrow.style.display = 'block';
+                if (dotsContainer) {
+                    createDots();
+                    dotsContainer.style.display = 'flex';
+                }
+                startAutoSlide();
+            } else {
+                // Single product - hide controls and don't start slideshow
+                if (prevArrow) prevArrow.style.display = 'none';
+                if (nextArrow) nextArrow.style.display = 'none';
+                if (dotsContainer) dotsContainer.style.display = 'none';
+            }
         }
     } catch (error) {
         console.error('Error:', error);
@@ -530,6 +549,9 @@ function updateFeaturedDisplay() {
 }
 
 function changeFeaturedSlide(direction) {
+    // Only change slides if there are multiple products
+    if (featuredProducts.length <= 1) return;
+    
     currentFeaturedIndex = (currentFeaturedIndex + direction + featuredProducts.length) % featuredProducts.length;
     updateFeaturedDisplay();
     resetAutoSlide();
@@ -541,6 +563,9 @@ function createDots() {
 }
 
 function updateDots() {
+    // Only update dots if there are multiple products
+    if (featuredProducts.length <= 1) return;
+    
     const dots = document.querySelectorAll('.dot');
     dots.forEach((dot, i) => {
         dot.classList.toggle('active', i === currentFeaturedIndex);
