@@ -571,7 +571,19 @@ async function checkAuthState() {
     
     if (session) {
       console.log('✅ User session restored:', session.user.email);
-      // Show logout button for logged-in users
+      
+      // Check if this is the admin user and redirect if needed
+      const adminEmail = 'minahilimran836@gmail.com';
+      if (session.user.email.toLowerCase() === adminEmail.toLowerCase()) {
+        // Admin user should not be on the main site - redirect to admin panel
+        if (window.location.pathname.includes('index.html') || window.location.pathname === '/') {
+          console.log('👑 Admin user detected, redirecting to admin panel...');
+          window.location.href = 'admin.html';
+          return;
+        }
+      }
+      
+      // Show logout button for logged-in regular users
       if (logoutBtn) logoutBtn.style.display = 'block';
     } else {
       console.log('🔓 No active session found');
@@ -607,6 +619,20 @@ document.addEventListener('DOMContentLoaded', function() {
   // Listen for auth state changes
   _supabase.auth.onAuthStateChange((event, session) => {
     console.log('Auth state changed:', event, session?.user?.email);
+    
+    if (session && event === 'SIGNED_IN') {
+      // Check if this is admin user and redirect appropriately
+      const adminEmail = 'minahilimran836@gmail.com';
+      if (session.user.email.toLowerCase() === adminEmail.toLowerCase()) {
+        // Admin just signed in - redirect to admin panel
+        if (window.location.pathname.includes('index.html') || window.location.pathname === '/') {
+          console.log('👑 Admin signed in, redirecting to admin panel...');
+          window.location.href = 'admin.html';
+          return;
+        }
+      }
+    }
+    
     checkAuthState(); // Update logout button visibility
   });
   
