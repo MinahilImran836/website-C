@@ -139,23 +139,15 @@ let selectedQuantity = 1;
 
 // --- 1. CORE SPA TAB SWITCHING ---
 async function switchTab(tabId) {
-  // Check authentication for protected tabs (optimized with cache)
+  // Check authentication for protected tabs (fixed logic)
   if (tabId === 'cart-section' || tabId === 'orders-section') {
-    // Use cached auth state first, fallback to DB check
-    if (!authCache.user) {
-      const { data: { user } } = await _supabase.auth.getUser();
-      authCache.user = user;
-      if (!user) {
-        window.location.href = 'login.html';
-        return;
-      }
-    } else if (!authCache.session) {
-      const { data: { session } } = await _supabase.auth.getSession();
-      authCache.session = session;
-      if (!session) {
-        window.location.href = 'login.html';
-        return;
-      }
+    // Always check current auth state - cache optimization was breaking logic
+    const { data: { user } } = await _supabase.auth.getUser();
+    authCache.user = user;
+    
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
     }
   }
 
@@ -337,6 +329,7 @@ let cartItems = [];
 async function loadCart() {
     try {
         const { data: { user } } = await _supabase.auth.getUser();
+        authCache.user = user;
         
         if (!user) {
             document.getElementById('cartItemsContainer').innerHTML = `
@@ -542,6 +535,7 @@ async function removeFromCart(cartItemId) {
 async function loadOrders() {
   const container = document.getElementById('orderListContainer');
   const { data: { user } } = await _supabase.auth.getUser();
+  authCache.user = user;
   
   if (!user) {
     container.innerHTML = `<div class="card text"><h3>Please Login 🌸</h3><p class="handwritten">Login to view orders!</p><a href="login.html" class="button primary">Login</a></div>`;
