@@ -315,6 +315,33 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
         const { error: itemsError } = await _supabase.from('order_items').insert(orderItems);
         if (itemsError) throw itemsError;
 
+        // SECURE: Deduct stock when order is placed (not when adding to cart)
+        for (const item of cartItems) {
+            const { data: product } = await _supabase
+                .from('products')
+                .select('quantity')
+                .eq('id', item.product_id)
+                .single();
+            
+            if (product) {
+                const newStock = product.quantity - item.quantity;
+                if (newStock >= 0) {
+                    const { error: stockError } = await _supabase
+                        .from('products')
+                        .update({ quantity: newStock })
+                        .eq('id', item.product_id);
+                    
+                    if (stockError) {
+                        console.error('Stock deduction failed for product', item.product_id, stockError);
+                    } else {
+                        console.log(`✅ Stock deducted: ${item.product_id}, new quantity: ${newStock}`);
+                    }
+                } else {
+                    console.error(`❌ Insufficient stock for product ${item.product_id}`);
+                }
+            }
+        }
+
         // 3. Clear cart
         const { error: clearError } = await _supabase.from('cart').delete().eq('user_id', user.id);
         if (clearError) console.warn('Could not clear cart:', clearError);

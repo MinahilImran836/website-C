@@ -139,12 +139,9 @@ let selectedQuantity = 1;
 
 // --- 1. CORE SPA TAB SWITCHING ---
 async function switchTab(tabId) {
-  // Check authentication for protected tabs (fixed logic)
+  // Check authentication for protected tabs
   if (tabId === 'cart-section' || tabId === 'orders-section') {
-    // Always check current auth state - cache optimization was breaking logic
     const { data: { user } } = await _supabase.auth.getUser();
-    authCache.user = user;
-    
     if (!user) {
       window.location.href = 'login.html';
       return;
@@ -202,7 +199,7 @@ async function loadSiteLogo() {
 async function fetchProducts() {
   const { data: products, error } = await _supabase
     .from('products')
-    .select('*')
+    .select('id, name, price, description, quantity, category, images')
     .order('id', { ascending: false });
 
   if (error) return console.error('Error fetching products:', error);
@@ -215,11 +212,13 @@ async function fetchProducts() {
     const item = document.createElement('div');
     item.className = 'gallery-item';
     const thumbnail = product.images?.[0] || 'images/placeholder.jpg';
+    const isOutOfStock = product.quantity <= 0;
 
     item.innerHTML = `
-      <div class="gallery-image">
+      <div class="gallery-image" style="position: relative;">
         <span class="item-tag">${product.category || 'Handmade'}</span>
-        <img src="${thumbnail}" alt="${product.name}" loading="lazy">
+        ${isOutOfStock ? '<span style="position: absolute; top: 10px; right: 10px; background: #FFB6C1; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8em; font-weight: bold; z-index: 10;">Out of Stock</span>' : ''}
+        <img src="${thumbnail}" alt="${product.name}" loading="lazy" decoding="async" fetchpriority="low" style="background: #f5f5f5;">
       </div>
       <h3>${product.name}</h3>
       <span class="price">Rs. ${product.price}</span>
@@ -250,7 +249,15 @@ async function openProductModal(product) {
 
   const { data: { session } } = await _supabase.auth.getSession();
   
-  if (!session) {
+  // Check if product is out of stock
+  if (product.quantity <= 0) {
+    orderBtnContainer.innerHTML = `
+      <div style="text-align: center; margin-top: 20px;">
+        <span style="color: #ff6b6b; font-weight: bold; font-size: 1.1em; display: block; margin-bottom: 10px;">🚫 Out of Stock</span>
+        <span style="color: #666; font-size: 0.9em;">This item is currently unavailable</span>
+      </div>
+    `;
+  } else if (!session) {
     orderBtnContainer.innerHTML = `<a href="login.html" class="button primary" style="width: 100%; margin-top: 20px;">Login to Add to Cart ✨</a>`;
   } else {
     orderBtnContainer.innerHTML = `
@@ -329,7 +336,6 @@ let cartItems = [];
 async function loadCart() {
     try {
         const { data: { user } } = await _supabase.auth.getUser();
-        authCache.user = user;
         
         if (!user) {
             document.getElementById('cartItemsContainer').innerHTML = `
@@ -347,8 +353,10 @@ async function loadCart() {
         const { data: cartData, error } = await _supabase
             .from('cart')
             .select(`
-                *,
-                products (
+                id,
+                quantity,
+                product_id,
+                products!inner (
                     id,
                     name,
                     price,
@@ -433,30 +441,8 @@ async function updateCartQuantity(cartItemId, change) {
             return;
         }
 
-        // Get current product stock
-        const { data: product } = await _supabase
-            .from('products')
-            .select('quantity')
-            .eq('id', item.product_id)
-            .single();
-
-        if (!product) {
-            customAlert('Product not found! ❌');
-            return;
-        }
-
-        // Check if adding items (increase quantity)
-        if (change > 0) {
-            const availableStock = product.quantity;
-            const requestedIncrease = change;
-            
-            if (requestedIncrease > availableStock) {
-                customAlert(`Only ${availableStock} items available in stock! 📦`);
-                return;
-            }
-        }
-
-        // Update cart quantity
+        // SECURE: Only update cart, don't modify stock here
+        // Stock will be deducted when order is placed (see checkout.js)
         const { error: cartError } = await _supabase
             .from('cart')
             .update({ quantity: newQuantity })
@@ -464,18 +450,8 @@ async function updateCartQuantity(cartItemId, change) {
 
         if (cartError) throw cartError;
 
-        // Update product stock based on the change
-        const stockChange = -change; // Negative because adding to cart reduces stock
-        const { error: stockError } = await _supabase
-            .from('products')
-            .update({ quantity: product.quantity + stockChange })
-            .eq('id', item.product_id);
-
-        if (stockError) {
-            console.warn('Stock update failed:', stockError);
-            // Don't fail the cart operation if stock update fails
-        }
-
+        console.log('🛒 Cart updated, stock unchanged until order placement');
+        
         // Update local data and refresh display
         item.quantity = newQuantity;
         displayCartItems();
@@ -492,13 +468,6 @@ async function removeFromCart(cartItemId) {
             const item = cartItems.find(i => i.id === cartItemId);
             if (!item) return;
 
-            // Get current product stock
-            const { data: product } = await _supabase
-                .from('products')
-                .select('quantity')
-                .eq('id', item.product_id)
-                .single();
-
             // Delete from cart
             const { error: cartError } = await _supabase
                 .from('cart')
@@ -507,18 +476,9 @@ async function removeFromCart(cartItemId) {
 
             if (cartError) throw cartError;
 
-            // Return stock to products table
-            if (product) {
-                const { error: stockError } = await _supabase
-                    .from('products')
-                    .update({ quantity: product.quantity + item.quantity })
-                    .eq('id', item.product_id);
-
-                if (stockError) {
-                    console.warn('Stock return failed:', stockError);
-                    // Don't fail the cart operation if stock update fails
-                }
-            }
+            // SECURE: Don't return stock here - only when order is cancelled
+            // Stock management happens at order placement/cancellation time
+            console.log('🛒 Item removed from cart, stock unchanged');
 
             // Remove from local array and refresh
             cartItems = cartItems.filter(cartItem => cartItem.id !== cartItemId);
@@ -535,7 +495,6 @@ async function removeFromCart(cartItemId) {
 async function loadOrders() {
   const container = document.getElementById('orderListContainer');
   const { data: { user } } = await _supabase.auth.getUser();
-  authCache.user = user;
   
   if (!user) {
     container.innerHTML = `<div class="card text"><h3>Please Login 🌸</h3><p class="handwritten">Login to view orders!</p><a href="login.html" class="button primary">Login</a></div>`;
@@ -546,9 +505,9 @@ async function loadOrders() {
     .from('orders')
     .select(`
       *,
-      order_items (
+      order_items!inner (
         *,
-        products (
+        products!inner (
           id,
           name,
           price,
@@ -559,18 +518,12 @@ async function loadOrders() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('❌ Error loading orders:', error);
-    container.innerHTML = `<div class="card text"><h3>Error Loading Orders</h3><p class="handwritten">Please try again later!</p></div>`;
+  if (error || !orders || orders.length === 0) {
+    container.innerHTML = `<div class="card text"><h3>No Orders Yet 🛒</h3><p class="handwritten">Browse some treats!</p></div>`;
     return;
   }
 
-  if (!orders || orders.length === 0) {
-    container.innerHTML = `<div class="card text"><h3>No Orders Yet 🎀</h3><p class="handwritten">Your crochet journey begins here!</p><a href="index.html#gallery" class="button primary">Browse Shop</a></div>`;
-    return;
-  }
-
-  // Process orders with items (already joined in single query)
+  // Orders already have items - no need for extra queries
   const ordersWithItems = orders.map(order => ({
     ...order,
     items: order.order_items || []
@@ -762,6 +715,23 @@ function resetAutoSlide() {
     startAutoSlide();
 }
 
+// --- HELPER FUNCTIONS ---
+function refreshCurrentTab() {
+  const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
+  
+  switch (currentTab) {
+    case 'cart-section':
+      loadCart();
+      break;
+    case 'orders-section':
+      loadOrders();
+      break;
+    case 'gallery-section':
+      fetchProducts(); // Fixed: was loadGallery()
+      break;
+  }
+}
+
 // --- 8. AUTHENTICATION PERSISTENCE ---
 async function checkAuthState() {
   try {
@@ -868,15 +838,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Refresh UI components when auth state changes
     if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
-      // Reload current tab content to reflect auth changes
-      const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
-      if (currentTab) {
-        setTimeout(() => {
-          if (currentTab === 'cart-section') loadCart();
-          if (currentTab === 'orders-section') loadOrders();
-          if (currentTab === 'gallery-section') loadGallery();
-        }, 100);
-      }
+      setTimeout(refreshCurrentTab, 100);
     }
     console.log('🔄 Auth state changed:', event, session?.user?.email);
     
@@ -893,17 +855,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (session && event === 'SIGNED_IN') {
       console.log('✅ User signed in:', session.user.email);
       console.log('📅 New session expires at:', session.expires_at ? new Date(session.expires_at * 1000) : 'No expiry');
-      
-      // Check if this is admin user and redirect appropriately
-      const adminEmail = 'minahilimran836@gmail.com';
-      if (session.user.email.toLowerCase() === adminEmail.toLowerCase()) {
-        // Admin just signed in - redirect to admin panel
-        if (window.location.pathname.includes('index.html') || window.location.pathname === '/') {
-          console.log('👑 Admin signed in, redirecting to admin panel...');
-          window.location.href = 'admin.html';
-          return;
-        }
-      }
     }
 
     checkAuthState(); // Update logout button visibility
@@ -912,57 +863,7 @@ document.addEventListener('DOMContentLoaded', function() {
   loadSiteLogo();
   loadFeaturedProducts();
   
-  // Performance optimization: Cache auth state to reduce database calls
-let authCache = {
-  session: null,
-  user: null,
-  lastCheck: 0
-};
-
-// Periodic auth state check for cross-device sync (optimized)
-  setInterval(async () => {
-    const now = Date.now();
-    // Only check every 10 seconds instead of 3
-    if (now - authCache.lastCheck < 10000) return;
-    authCache.lastCheck = now;
-    
-    const { data: { session } } = await _supabase.auth.getSession();
-    const { data: { user } } = await _supabase.auth.getUser();
-    const localToken = localStorage.getItem('supabase.auth.token');
-    
-    // Update cache
-    authCache.session = session;
-    authCache.user = user;
-    
-    console.log('🔄 Auth sync check:', { session: !!session, user: !!user, localToken: !!localToken });
-    
-    // If localStorage has token but no session, try to restore
-    if (localToken && !session) {
-      console.log('🔄 Restoring session from localStorage...');
-      checkAuthState();
-      // Reload current tab content
-      const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
-      if (currentTab) {
-        setTimeout(() => {
-          if (currentTab === 'cart-section') loadCart();
-          if (currentTab === 'orders-section') loadOrders();
-          if (currentTab === 'gallery-section') loadGallery();
-        }, 200);
-      }
-    }
-    
-    // If session exists but user doesn't match, refresh auth state
-    if (session && !user) {
-      console.log('🔄 Syncing auth state across devices...');
-      checkAuthState();
-      // Reload current tab content
-      const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
-      if (currentTab) {
-        if (currentTab === 'cart-section') loadCart();
-        if (currentTab === 'orders-section') loadOrders();
-      }
-    }
-  }, 10000); // Check every 10 seconds (reduced from 3)
+  // Auth state is handled by onAuthStateChange listener - no polling needed
   
   // Modal Close Controls
   const closeBtn = document.getElementById('closeModal');
