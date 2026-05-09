@@ -139,12 +139,23 @@ let selectedQuantity = 1;
 
 // --- 1. CORE SPA TAB SWITCHING ---
 async function switchTab(tabId) {
-  // Check authentication for protected tabs
+  // Check authentication for protected tabs (optimized with cache)
   if (tabId === 'cart-section' || tabId === 'orders-section') {
-    const { data: { user } } = await _supabase.auth.getUser();
-    if (!user) {
-      window.location.href = 'login.html';
-      return;
+    // Use cached auth state first, fallback to DB check
+    if (!authCache.user) {
+      const { data: { user } } = await _supabase.auth.getUser();
+      authCache.user = user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+    } else if (!authCache.session) {
+      const { data: { session } } = await _supabase.auth.getSession();
+      authCache.session = session;
+      if (!session) {
+        window.location.href = 'login.html';
+        return;
+      }
     }
   }
 
@@ -539,39 +550,37 @@ async function loadOrders() {
 
   const { data: orders, error } = await _supabase
     .from('orders')
-    .select('*')
+    .select(`
+      *,
+      order_items (
+        *,
+        products (
+          id,
+          name,
+          price,
+          images
+        )
+      )
+    `)
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 
-  if (error || !orders || orders.length === 0) {
-    container.innerHTML = `<div class="card text"><h3>No Orders Yet 🛒</h3><p class="handwritten">Browse some treats!</p></div>`;
+  if (error) {
+    console.error('❌ Error loading orders:', error);
+    container.innerHTML = `<div class="card text"><h3>Error Loading Orders</h3><p class="handwritten">Please try again later!</p></div>`;
     return;
   }
 
-  // Fetch order items with product details for each order
-  const ordersWithItems = await Promise.all(
-    orders.map(async (order) => {
-      const { data: orderItems, error: itemsError } = await _supabase
-        .from('order_items')
-        .select(`
-          *,
-          products (
-            id,
-            name,
-            price,
-            images
-          )
-        `)
-        .eq('order_id', order.id);
+  if (!orders || orders.length === 0) {
+    container.innerHTML = `<div class="card text"><h3>No Orders Yet 🎀</h3><p class="handwritten">Your crochet journey begins here!</p><a href="index.html#gallery" class="button primary">Browse Shop</a></div>`;
+    return;
+  }
 
-      if (itemsError) {
-        console.error('❌ Order items error:', itemsError);
-        return { ...order, items: [] };
-      }
-
-      return { ...order, items: orderItems || [] };
-    })
-  );
+  // Process orders with items (already joined in single query)
+  const ordersWithItems = orders.map(order => ({
+    ...order,
+    items: order.order_items || []
+  }));
 
   container.innerHTML = ordersWithItems.map(order => {
     const canMarkReceived = order.status === 'Delivered';
@@ -909,11 +918,27 @@ document.addEventListener('DOMContentLoaded', function() {
   loadSiteLogo();
   loadFeaturedProducts();
   
-  // Periodic auth state check for cross-device sync
+  // Performance optimization: Cache auth state to reduce database calls
+let authCache = {
+  session: null,
+  user: null,
+  lastCheck: 0
+};
+
+// Periodic auth state check for cross-device sync (optimized)
   setInterval(async () => {
+    const now = Date.now();
+    // Only check every 10 seconds instead of 3
+    if (now - authCache.lastCheck < 10000) return;
+    authCache.lastCheck = now;
+    
     const { data: { session } } = await _supabase.auth.getSession();
     const { data: { user } } = await _supabase.auth.getUser();
     const localToken = localStorage.getItem('supabase.auth.token');
+    
+    // Update cache
+    authCache.session = session;
+    authCache.user = user;
     
     console.log('🔄 Auth sync check:', { session: !!session, user: !!user, localToken: !!localToken });
     
@@ -943,7 +968,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (currentTab === 'orders-section') loadOrders();
       }
     }
-  }, 3000); // Check every 3 seconds for faster sync
+  }, 10000); // Check every 10 seconds (reduced from 3)
   
   // Modal Close Controls
   const closeBtn = document.getElementById('closeModal');
