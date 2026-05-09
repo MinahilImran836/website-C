@@ -764,6 +764,10 @@ async function checkAuthState() {
   try {
     console.log('🔍 Checking auth state...');
     
+    // Check localStorage for session indicator
+    const sessionIndicator = localStorage.getItem('supabase.auth.token');
+    console.log('📱 LocalStorage session found:', !!sessionIndicator);
+    
     // Check if there's an existing session
     const { data: { session }, error } = await _supabase.auth.getSession();
     
@@ -846,6 +850,19 @@ document.addEventListener('DOMContentLoaded', function() {
   _supabase.auth.onAuthStateChange((event, session) => {
     console.log('🔄 Auth state changed:', event, session?.user?.email);
     
+    // Update localStorage for session persistence
+    if (event === 'SIGNED_IN' && session) {
+      localStorage.setItem('supabase.auth.token', session.access_token);
+      localStorage.setItem('supabase.auth.user', JSON.stringify(session.user));
+      console.log('💾 Session saved to localStorage');
+    }
+    
+    if (event === 'SIGNED_OUT') {
+      localStorage.removeItem('supabase.auth.token');
+      localStorage.removeItem('supabase.auth.user');
+      console.log('🗑️ Session removed from localStorage');
+    }
+    
     // Refresh UI components when auth state changes
     if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
       // Reload current tab content to reflect auth changes
@@ -896,6 +913,24 @@ document.addEventListener('DOMContentLoaded', function() {
   setInterval(async () => {
     const { data: { session } } = await _supabase.auth.getSession();
     const { data: { user } } = await _supabase.auth.getUser();
+    const localToken = localStorage.getItem('supabase.auth.token');
+    
+    console.log('🔄 Auth sync check:', { session: !!session, user: !!user, localToken: !!localToken });
+    
+    // If localStorage has token but no session, try to restore
+    if (localToken && !session) {
+      console.log('🔄 Restoring session from localStorage...');
+      checkAuthState();
+      // Reload current tab content
+      const currentTab = document.querySelector('.nav-tab.active')?.id?.replace('-tab', '-section');
+      if (currentTab) {
+        setTimeout(() => {
+          if (currentTab === 'cart-section') loadCart();
+          if (currentTab === 'orders-section') loadOrders();
+          if (currentTab === 'gallery-section') loadGallery();
+        }, 200);
+      }
+    }
     
     // If session exists but user doesn't match, refresh auth state
     if (session && !user) {
@@ -908,7 +943,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (currentTab === 'orders-section') loadOrders();
       }
     }
-  }, 5000); // Check every 5 seconds
+  }, 3000); // Check every 3 seconds for faster sync
   
   // Modal Close Controls
   const closeBtn = document.getElementById('closeModal');
