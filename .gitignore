@@ -1,0 +1,9 @@
+.env
+.env.local
+password.txt
+images/
+.vercel/
+.vscode/
+orders.js
+order.js
+orders.html
