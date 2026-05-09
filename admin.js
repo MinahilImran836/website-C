@@ -427,19 +427,32 @@ const STATUS_FLOW = {
 
 async function loadOrders() {
     const list = document.getElementById('ordersList');
+    console.log('🔍 Loading orders...');
+    
     const { data: orders, error } = await _supabase
         .from('orders')
         .select('*')
         .order('created_at', {ascending: false});
 
+    console.log('📊 Orders query result:', { orders, error });
+
     if (error) {
+        console.error('❌ Orders error:', error);
         list.innerHTML = `<p class="handwritten">Error loading orders! ❌</p>`;
         return;
     }
 
     if (!orders?.length) {
+        console.log('📭 No orders found');
         list.innerHTML = `<p class="handwritten">No orders yet! 🛒</p>`;
         return;
+    }
+    
+    console.log(`✅ Found ${orders.length} orders`);
+
+    // Test: Show first order details for debugging
+    if (orders.length > 0) {
+        console.log('📋 First order:', orders[0]);
     }
 
     list.innerHTML = orders.map(o => {
