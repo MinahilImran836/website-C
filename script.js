@@ -814,53 +814,10 @@ async function logout() {
   }
 }
 
-// --- REAL-TIME AUTH SYNC ---
-function setupAuthSync() {
-  // Listen for storage events (cross-tab sync)
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'supabase.auth.token' || e.key === 'supabase.auth.user') {
-      console.log('🔄 Cross-tab auth sync detected');
-      checkAuthState();
-      refreshCurrentTab();
-    }
-  });
-  
-  // Periodic check for cross-device sync (every 10 seconds)
-  setInterval(async () => {
-    try {
-      const { data: { session } } = await _supabase.auth.getSession();
-      const localToken = localStorage.getItem('supabase.auth.token');
-      
-      // If Supabase has session but localStorage doesn't match
-      if (session && session.access_token !== localToken) {
-        console.log('🔄 Cross-device auth sync - updating localStorage');
-        localStorage.setItem('supabase.auth.token', session.access_token);
-        localStorage.setItem('supabase.auth.user', JSON.stringify(session.user));
-        checkAuthState();
-        refreshCurrentTab();
-      }
-      
-      // If localStorage has token but Supabase doesn't
-      if (!session && localToken) {
-        console.log('🔄 Cross-device logout detected');
-        localStorage.removeItem('supabase.auth.token');
-        localStorage.removeItem('supabase.auth.user');
-        checkAuthState();
-        refreshCurrentTab();
-      }
-    } catch (error) {
-      console.error('Auth sync error:', error);
-    }
-  }, 10000); // Check every 10 seconds
-}
-
 // --- 9. INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', function() {
   // Check authentication state first
   checkAuthState();
-  
-  // Real-time cross-device auth sync
-  setupAuthSync();
   
   // Listen for auth state changes
   _supabase.auth.onAuthStateChange((event, session) => {
