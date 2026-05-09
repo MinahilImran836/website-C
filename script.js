@@ -556,8 +556,54 @@ function resetAutoSlide() {
     startAutoSlide();
 }
 
-// --- 8. INITIALIZATION ---
+// --- 8. AUTHENTICATION PERSISTENCE ---
+async function checkAuthState() {
+  try {
+    // Check if there's an existing session
+    const { data: { session }, error } = await _supabase.auth.getSession();
+    
+    if (error) {
+      console.error('Error checking auth state:', error);
+      return;
+    }
+    
+    const logoutBtn = document.querySelector('button[onclick="logout()"]');
+    
+    if (session) {
+      console.log('✅ User session restored:', session.user.email);
+      // Show logout button if logged in
+      if (logoutBtn) logoutBtn.style.display = 'inline-block';
+    } else {
+      console.log('🔓 No active session found');
+      // Hide logout button if not logged in
+      if (logoutBtn) logoutBtn.style.display = 'none';
+    }
+  } catch (error) {
+    console.error('Auth state check failed:', error);
+  }
+}
+
+// Logout function to clear session
+async function logout() {
+  try {
+    const { error } = await _supabase.auth.signOut();
+    if (error) {
+      console.error('Logout error:', error);
+      alert('Error logging out!');
+    } else {
+      console.log('✅ Logged out successfully');
+      window.location.href = 'login.html';
+    }
+  } catch (error) {
+    console.error('Logout failed:', error);
+  }
+}
+
+// --- 9. INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', function() {
+  // Check authentication state first
+  checkAuthState();
+  
   loadSiteLogo();
   loadFeaturedProducts();
 

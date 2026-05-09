@@ -60,6 +60,9 @@ authForm.addEventListener('submit', async (e) => {
             const adminEmail = 'minahilimran836@gmail.com';
             feedback.textContent = "Success! Entering the page... 🍰";
             
+            // Session is automatically persisted by Supabase
+            console.log('✅ Login successful, session saved:', data.user.email);
+            
             setTimeout(() => {
                 if (data.user.email.toLowerCase() === adminEmail.toLowerCase()) {
                     window.location.href = 'admin.html';
