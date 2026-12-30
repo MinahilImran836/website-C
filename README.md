@@ -1,33 +1,17 @@
-# Crochet E-commerce Platform
+# Crochet&Mi
 
-A modern e-commerce platform for handmade crochet products with user authentication, shopping cart, and order management.
+A gallery page for my handmade crochet. Visitors scroll through my pieces, open one to see more photos, and order it on Instagram.
 
-## What It Does
+**Live:** https://crochetmi.vercel.app
 
-- **Product Gallery**: Browse handmade crochet items with images and prices
-- **Shopping Cart**: Add items to cart and manage quantities
-- **User Accounts**: Sign up and login to save orders and preferences
-- **Order Processing**: Complete checkout with shipping details
-- **Admin Dashboard**: Manage products, track orders, and update inventory
-- **Order Tracking**: View order history and current status
+## How it works
+- Plain HTML, CSS and JavaScript, with no build step and no backend
+- All products are in `products.js`, so adding a piece means editing one file
+- The order button copies a ready-made message and opens my Instagram
+- One layout for phones and tablets, and a wider one for computers
 
-## How It Works
+## Run it
+Open `index.html` in a browser.
 
-1. **Browse Products**: Users view the product catalog and can click items for details
-2. **Add to Cart**: Selected items are added to shopping cart with quantity controls
-3. **Checkout**: Users enter shipping details and complete purchase
-4. **Order Management**: Admin can view all orders and update their status
-5. **Inventory Control**: Stock is automatically updated when orders are placed
-
-## Technology
-
-- **Frontend**: HTML, CSS, JavaScript
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase for product images
-- **Authentication**: Supabase Auth system
-- **Deployment**: Vercel hosting
-
-## Live Site
-
-The application is running at:
-https://crochetmi.vercel.app
+## Earlier version
+The first version was a full shop with Supabase login, a cart, cash-on-delivery checkout and an admin page. I replaced it with this simpler page. The old code is in the commit history.

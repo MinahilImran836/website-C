@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crochet&Mi</title>
+  <meta name="description" content="Handmade crochet by Crochet&amp;Mi. See my creations and order on Instagram.">
+  <link rel="icon" href="photos/logo.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -15,7 +16,7 @@
   <div class="page">
     <div class="header-pill">
       <div class="logo-container">
-        <img id="siteLogo" src="" alt="Crochet Logo" class="logo">
+        <img id="siteLogo" src="photos/logo.png" alt="Crochet Logo" class="logo">
       </div>
       <h1 id="pageTitle">Welcome!</h1>
     </div>
@@ -23,9 +24,6 @@
     <div class="tabs">
       <button class="nav-tab active" onclick="switchTab('home-section')">Home</button>
       <button class="nav-tab" onclick="switchTab('gallery-section')">Gallery</button>
-      <button class="nav-tab" onclick="switchTab('cart-section')">Cart</button>
-      <button class="nav-tab" onclick="switchTab('orders-section')">Orders</button>
-      <button id="logoutBtn" class="nav-tab" onclick="logout()" style="background: var(--rose); color: white; display: none;">Logout</button>
     </div>
 
     <div id="home-section" class="tab-content">
@@ -39,22 +37,17 @@
         <div class="sticker">100% Handmade</div>
       </div>
 
-      <!-- Updated Featured Section -->
       <!-- Featured Creation Section -->
-<!-- Featured Creation Section -->
 <div class="card text featured-card">
   <h3>Featured Creation ⋆.ೃ࿔🌸*:･</h3>
   <div class="dotted-divider"></div>
   
   <div class="featured-content square-layout">
-    <!-- The Slim White Container -->
     <div class="featured-static-container">
       <div class="featured-image-wrapper">
         <button class="slide-arrow prev-arrow" onclick="changeFeaturedSlide(-1)">&#10094;</button>
         
-        <!-- This div MUST have overflow:hidden in CSS to keep image square -->
         <div id="featuredSlides" class="slides">
-          <!-- JS will inject images here -->
         </div>
         
         <button class="slide-arrow next-arrow" onclick="changeFeaturedSlide(1)">&#10095;</button>
@@ -62,7 +55,6 @@
       </div>
     </div>
 
-    <!-- The Info Side (Only one of these!) -->
     <div class="featured-info">
       <h4 id="featuredTitle">Loading...</h4>
       <p id="featuredDescription" class="handwritten">Fetching something cute...</p>
@@ -72,15 +64,14 @@
 </div>
       <div class="social-buttons">
         <a href="https://instagram.com/crochet.mi.ii" class="button instagram">
-          <i class="fab fa-instagram"></i> @crochet.mi.i
+          <i class="fab fa-instagram"></i> @crochet.mi.ii
         </a>
         <a href="https://tiktok.com/@crochet.mi.ii" class="button tiktok">
-          <i class="fab fa-tiktok"></i> @crochet.mi.i
+          <i class="fab fa-tiktok"></i> @crochet.mi.ii
         </a>
       </div>
     </div>
 
-    <!-- Rest of your sections remain the same -->
     <div id="gallery-section" class="tab-content" style="display: none;">
       <div class="card text">
         <h2>My Creations 🍰♡ ༘*.ﾟ🧸🎀</h2>
@@ -89,30 +80,6 @@
       </div>
       <div id="galleryGrid" class="gallery-grid">
         <p style="text-align: center; grid-column: span 2; padding: 20px;">Loading my cute creations... ✨</p>
-      </div>
-    </div>
-
-    <div id="cart-section" class="tab-content" style="display: none;">
-      <div class="card text">
-        <h3>My Cart 🛒</h3>
-        <div class="dotted-divider"></div>
-      </div>
-      <div id="cartItemsContainer">
-        <p class="handwritten" style="text-align: center;">Loading your cart... ✨</p>
-      </div>
-      <div class="card text" id="cartSummary" style="display: none;">
-        <h3>Total: <span id="totalPrice">Rs. 0</span></h3>
-        <a href="checkout.html" class="button primary" style="width: 100%; margin-top: 15px;">Proceed to Checkout 🎀</a>
-      </div>
-    </div>
-
-    <div id="orders-section" class="tab-content" style="display: none;">
-      <div class="card text">
-        <h3>My Orders 🧸</h3>
-        <div class="dotted-divider"></div>
-      </div>
-      <div id="orderListContainer">
-        <p class="handwritten" style="text-align: center;">Fetching your treats... ✨</p>
       </div>
     </div>
 
@@ -142,6 +109,7 @@
   </div>
 </div>
 
+<script src="products.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

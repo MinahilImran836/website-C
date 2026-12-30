@@ -52,7 +52,7 @@ body {
   overflow: hidden;
   width: 100%;
   padding: 20px;
-  background: white url('images/_ (8).jpeg') center/cover;
+  background: white;
   border-radius: 30px;
   border: 3px solid white;
   box-shadow: 0 10px 30px rgba(184, 174, 222, 0.2);
@@ -358,6 +358,7 @@ body {
   width: 100%;
   height: 100%;
   padding: 20px;
+  overflow-y: auto;
   background-color: rgba(0, 0, 0, 0.7);
 }
 
@@ -889,5 +890,140 @@ body {
   .featured-slideshow-container {
     height: 300px;
     width: 60%;
+  }
+}
+/* =========================
+   COMPUTER VIEW
+   Same design, spread out. Phones and tablets never use this part.
+========================= */
+
+@media (min-width: 900px) {
+  body {
+    justify-content: flex-start;
+    padding: 30px;
+  }
+
+  .mobile-container {
+    max-width: 1100px;
+  }
+
+  .page {
+    padding: 40px;
+  }
+
+  .header-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    padding: 30px;
+  }
+
+  .header-pill h1 {
+    font-size: 2.6em;
+  }
+
+  .logo-container {
+    line-height: 0;
+  }
+
+  .logo {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 0;
+  }
+
+  .tabs {
+    width: 420px;
+    margin: 0 auto 25px;
+  }
+
+  .nav-tab {
+    font-size: 1em;
+  }
+
+  /* Home: about and social buttons on the left, featured on the right */
+  #home-section {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+  }
+
+  #home-section .card {
+    margin-bottom: 0;
+    padding: 25px;
+  }
+
+  #home-section .featured-card {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  #home-section .social-buttons {
+    margin: 0;
+  }
+
+  .social-buttons .button {
+    min-height: 52px;
+    font-size: 1em;
+  }
+
+  .featured-content.square-layout {
+    gap: 25px;
+    padding: 15px 0 5px;
+  }
+
+  .featured-static-container {
+    width: 300px;
+  }
+
+  .featured-image-wrapper {
+    height: 288px;
+  }
+
+  .featured-info {
+    padding-left: 0;
+  }
+
+  .featured-info h4 {
+    font-size: 1.4em;
+  }
+
+  .featured-info .handwritten {
+    font-size: 1.5em;
+    line-height: 1.4;
+  }
+
+  /* Gallery: four across */
+  .gallery-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .item-tag {
+    font-size: 12px;
+  }
+
+  .gallery-item h3 {
+    font-size: 1em;
+  }
+
+  /* Popup: photo on the left, details on the right */
+  .modal-content {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 30px;
+    width: 880px;
+    margin: max(20px, calc(50vh - 260px)) auto;
+  }
+
+  .slideshow-container {
+    margin-bottom: 0;
+  }
+
+  .product-info h3 {
+    font-size: 1.6em;
   }
 }
